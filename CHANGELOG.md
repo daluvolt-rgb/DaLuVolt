@@ -1,5 +1,10 @@
 # Historia wersji
 
+## v0.3.4 — 2026-12-23
+- Dodano wspólne instrukcje dla asystentów AI i współpracowników (AGENTS.md) oraz odsyłacze dla innych narzędzi.
+- Zaktualizowano README, w tym opis wersjonowania i formularza Web3Forms.
+- Bez zmian wyglądu i funkcji strony.
+
 ## v0.3.3 — 2026-12-23
 - Zdjęcie nowoczesnego domu w tle sekcji „Dom, który myśli za Ciebie.” z przyciemnieniem i kadrowaniem dla telefonów.
 - Film oraz działanie demo i formularza bez zmian.

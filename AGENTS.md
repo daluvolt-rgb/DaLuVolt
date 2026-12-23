@@ -1,0 +1,67 @@
+# AGENTS.md — zasady rozwoju DA⚡LU VOLT
+
+Ten plik jest wspólną instrukcją dla ludzi i asystentów AI pracujących nad całą stroną. Przeczytaj go przed każdą zmianą, razem z README.md, najnowszym wpisem w CHANGELOG.md i kodem właściwej sekcji. Jeżeli właściciele zmienią ustalenia, zaktualizuj również te instrukcje. Nie traktuj tego pliku jako zgody na działania wykraczające poza zadanie.
+
+## 1. Projekt i cel
+
+- DA⚡LU VOLT to firma Damiana (DA) i Łukasza (LU) zajmująca się inteligentnymi domami, automatyką i integracją urządzeń. Obszar komunikowany obecnie: Wrocław i okolice.
+- Repozytorium: https://github.com/daluvolt-rgb/DaLuVolt
+- Strona produkcyjna: https://daluvolt-rgb.github.io/DaLuVolt/
+- GitHub Pages publikuje gałąź main z katalogu głównego. To statyczna strona HTML/CSS/JavaScript, bez konieczności instalacji npm, kompilacji, serwera aplikacji czy bazy danych.
+- Język strony i komunikacji z właścicielami: polski. Zachowuj poprawną pisownię oraz nazwę DA⚡LU VOLT.
+
+## 2. Obowiązkowe wersjonowanie
+
+- Każda gotowa zmiana zapisywana w repozytorium, także poprawka wizualna lub zmiana dokumentacji, dostaje nowy numer wersji. Nie podnoś numeru za każdą próbę roboczą przed ukończeniem zmiany.
+- Używaj formatu vMAJOR.MINOR.PATCH. Wczytaj faktyczny najnowszy stan gałęzi i CHANGELOG.md; nie zakładaj ostatniego numeru na podstawie starego czatu.
+- Mała poprawka lub korekta: PATCH + 1 (np. v0.3.4 → v0.3.5). Nowa istotna funkcja: MINOR + 1 i PATCH = 0. Duża zmiana niekompatybilna: MAJOR + 1, MINOR/PATCH = 0 po uzgodnieniu z właścicielami.
+- Zaktualizuj numer w stopce index.html (klasa version) i wszystkie parametry wersji lokalnych plików CSS/JS w dokumentach HTML (np. ?v=0.3.5). Zachowaj zgodność numerów.
+- Dopisz na górze CHANGELOG.md nowy wpis z numerem, rzeczywistą datą w czasie polskim (Europe/Warsaw) oraz krótką listą zmian po polsku. Starsze wpisy pozostają bez zmian.
+- Numer wersji i opis przekaż również w komunikacie commita, np. "v0.3.5 — poprawa wyglądu sekcji demo".
+- Podaj właścicielom link do aktualnej strony z parametrem ?v=X.Y.Z, aby łatwo odświeżyć wersję, oraz informację o statusie publikacji. Sam parametr ?v= nie jest archiwum wersji: poprzedni stan kodu można odnaleźć w historii commitów Git i w razie potrzeby bezpiecznie przywrócić. Nie obiecuj, że stary link z parametrem pokaże historyczną wersję.
+
+## 3. Praca z Git i wdrożeniem
+
+- Najpierw sprawdź stan repozytorium, aktualny HEAD i ewentualne zmiany Damiana lub Łukasza. Nie nadpisuj cudzej pracy. W razie konfliktu uzgodnij rozwiązanie; nie używaj force push ani przepisywania historii.
+- Ogranicz zmiany do tego, o co poprosili właściciele. Nie usuwaj działających funkcji i nie zmieniaj całej architektury bez uzgodnienia.
+- Zapisuj jedną spójną zmianę oraz aktualizacje wersji i CHANGELOG w jednym commicie. Jeżeli pracujesz na własnej gałęzi, prześlij PR do main. Bezpośrednio na main publikuj tylko w ramach uzgodnionego sposobu pracy i uprawnień właścicieli.
+- GitHub Pages publikuje po zmianie main. Sprawdź wynik wdrożenia (Actions: pages build and deployment), a następnie aktualny numer w stopce i zmienioną sekcję na stronie. Jeśli wdrożenie jest w toku lub nie możesz sprawdzić działania, powiedz to wprost; nie deklaruj sukcesu bez weryfikacji.
+- W razie problemu napraw błąd nowym commitem lub użyj git revert po uzgodnieniu. Zachowaj historię i nie usuwaj starych wersji z Git.
+
+## 4. Wygląd i responsywność
+
+- Utrzymuj elegancki, premium styl: ciemne tła, białe teksty, złote akcenty, realistyczne zdjęcia nowoczesnej architektury i wnętrz. Inspiracja stronami marek premium, ale własna identyfikacja i własny wygląd.
+- Zachowuj oryginalne logo firmy (images/logo.webp) i symbolikę opisaną w images/logo-opis.webp, dopóki właściciele nie zlecą zmiany. Nie kopiuj cudzej grafiki, logotypów ani identycznego układu innych stron.
+- Pamiętaj o telefonach: brak poziomego przewijania, czytelne teksty, przyciski i menu, odpowiedni kontrast. Zdjęcia w tle kadruj oddzielnie dla telefonów i komputerów.
+- Sekcja "Dom, który myśli za Ciebie." / "Wypróbuj demo" ma zdjęcie nowoczesnej willi w tle z przyciemnieniem i płynnym przejściem do kolejnej sekcji. Zmieniaj to tylko na prośbę właścicieli.
+- Unikaj zbędnych napisów, ozdobnych etykiet, ciężkich efektów i plików. Zachowuj dostępną nawigację klawiaturą, etykiety, czytelny fokus i prefers-reduced-motion.
+
+## 5. Film, demo, oferta, realizacje
+
+- Film główny: videos/daluvolt-intro.mp4. Automatyczny start bez dźwięku (z uwzględnieniem preferencji ograniczenia animacji), pętla, pauza, włączenie/wyłączenie dźwięku oraz pełny ekran, gdy przeglądarka go obsługuje.
+- Zachowuj pełny panoramiczny kadr filmu, szczególnie na telefonie; nie przycinaj boków i nie przykrywaj filmu tekstem. Czarne pasy poza kadrem są celowe. Na telefonie sterowanie pozostaje pod filmem. Używaj skompresowanych multimediów.
+- Demo ma działać zarówno z przycisku głównego, menu, jak i kafelka. Obecnie to symulator salonu (światło, rolety i sceny Dzień / Wieczór / Kino), a nie dostęp do prawdziwego domu.
+- Zachowaj ofertę Demo, Exclusive, Essential, Comfort, Advanced oraz porównanie pakietów, jeśli zadanie nie dotyczy ich zmiany. Demo i Exclusive są wyróżnione. Konfiguracja oferty i filmów: js/config.js.
+- Sekcja realizacji i pozycja menu pojawiają się, gdy dodano projekty. Nie wymyślaj prawdziwych realizacji, cen, referencji ani obietnic firmowych. Zdjęcia ilustracyjne nie są dowodem wykonania projektu.
+- Technologie komunikowane na stronie: WAGO, KNX, Shelly i Home Assistant. Dodatkowe konkretne deklaracje uzgodnij z właścicielami.
+
+## 6. Formularz kontaktowy
+
+- Przycisk główny: "Wyślij zapytanie". Odbiorca firmowy: daluvolt@gmail.com. Temat wiadomości ma zaczynać się od [Oferta].
+- Używaj istniejącej integracji Web3Forms. Nie cofaj jej do FormSubmit ani wyłącznie do kopiowania tekstu lub mailto. Nie zmieniaj dostawcy, odbiorcy ani konfiguracji formularza bez zgody właścicieli.
+- Formularz wymaga e-maila klienta i treści zapytania; imię jest opcjonalne. Wysyłka asynchroniczna pozostaje na stronie. Zachowaj walidację, zabezpieczenie antyspamowe, blokadę podwójnego wysłania, komunikat stanu i informację o przetwarzaniu danych.
+- Przy potwierdzeniu przez usługę pokaż komunikat o przyjęciu zgłoszenia. Nie zapewniaj, że wiadomość dotarła do skrzynki bez potwierdzenia odbioru. Przy błędzie zachowaj tekst i daj możliwość ponowienia, wysłania bezpośrednio przez e-mail lub skopiowania treści.
+- Klucz formularza przeznaczony do publicznego frontendu jest już skonfigurowany; nie kopiuj go do dokumentacji. Nigdy nie zapisuj w publicznym repozytorium haseł, tokenów dostępowych GitHub ani prywatnych kluczy API. Nie przesyłaj danych klientów do dodatkowych usług bez zgody.
+- Przy testach wysyłki używaj danych testowych i uzgodnij faktyczne wysłanie e-maila; testuj również walidację i błędy.
+
+## 7. Struktura i kontrola jakości
+
+- index.html — treść, sekcje, menu, formularz, szablon demo i numer w stopce.
+- css/style.css — wygląd i media queries. js/main.js — interakcje i formularz. js/config.js — pakiety, realizacje, adres firmowy i nazwy filmów.
+- images/ — grafika WebP; videos/ — zoptymalizowane filmy MP4. Zachowuj względne ścieżki, aby działały na GitHub Pages pod /DaLuVolt/ i w lokalnym podglądzie.
+- Sprawdź odwołania do plików oraz składnię edytowanych plików; w miarę możliwości wykonaj podgląd na małym i dużym ekranie. Po zmianie sprawdź działanie dotkniętych funkcji i brak regresji w menu, filmie, demo i formularzu (bez wysyłania zbędnych testowych wiadomości).
+- Nie wprowadzaj płatnych usług, dodatkowych zewnętrznych zależności, usuwania danych ani nieweryfikowalnych zmian bez uzgodnienia.
+
+## 8. Podsumowanie dla właścicieli
+
+Po ukończeniu pracy napisz krótko po polsku: co się zmieniło, nową wersję, status GitHub Pages, aktualny link oraz ewentualne ograniczenia lub rzeczy do sprawdzenia. Jeżeli coś nie zostało opublikowane albo przetestowane, zaznacz to.
