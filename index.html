@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DA⚡LU VOLT — Inteligentne domy | Wrocław i okolice</title>
 <meta name="description" content="Projektujemy i uruchamiamy inteligentne domy we Wrocławiu i okolicach. Wypróbuj sterowanie domem w interaktywnym demo.">
-<link rel="stylesheet" href="css/style.css?v=0.3.0">
-<script defer src="js/config.js?v=0.3.0"></script>
-<script defer src="js/main.js?v=0.3.0"></script>
+<link rel="stylesheet" href="css/style.css?v=0.3.1">
+<script defer src="js/config.js?v=0.3.1"></script>
+<script defer src="js/main.js?v=0.3.1"></script>
 </head>
 <body>
 <header>
@@ -56,11 +56,16 @@
 <label>Twój e-mail<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="adres@email.pl"></label>
 <label>Co planujesz?<textarea name="message" required rows="5" maxlength="4000" placeholder="Buduję dom pod Wrocławiem. Chcę sterować światłem i roletami…"></textarea></label>
 <p id="contact-privacy">Zgłoszenie wraz z podanym adresem e-mail zostanie przekazane przez <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a> do DA⚡LU VOLT w celu odpowiedzi na zapytanie. Możesz też napisać bezpośrednio na <a href="mailto:daluvolt@gmail.com">daluvolt@gmail.com</a>.</p>
-<button class="primary" type="submit">Wyślij zapytanie <span aria-hidden="true">↗</span></button>
-<p id="status" role="status" aria-live="polite"></p></form>
+<button class="primary" type="submit"><span class="send-label">Wyślij zapytanie</span><span aria-hidden="true">↗</span></button>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="contact-alternatives" hidden>
+  <a id="email-fallback" class="outline" href="mailto:daluvolt@gmail.com">Wyślij bezpośrednio e-mailem</a>
+  <button id="copy-fallback" class="text-action" type="button">Skopiuj treść</button>
+  <p id="copy-status" role="status" aria-live="polite"></p>
+</div></form>
 </section>
 </main>
-<footer><a href="#start">© DA⚡LU VOLT <span class="version">v0.3.0</span></a><a href="#start">Wróć na górę ↑</a></footer>
+<footer><a href="#start">© DA⚡LU VOLT <span class="version">v0.3.1</span></a><a href="#start">Wróć na górę ↑</a></footer>
 <dialog aria-labelledby="title"><button aria-label="Zamknij" id="close">×</button><h2 id="title"></h2><div id="body"></div><a class="outline" href="#kontakt">Umów rozmowę ↗</a></dialog>
 <template id="demo">
 <div class="room"><img src="images/advanced.webp" alt="Salon demonstracyjny"><div></div></div>

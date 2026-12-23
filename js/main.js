@@ -130,11 +130,99 @@ for(const p of site.projects){
 const contactForm=$('#contact-form');
 const statusText=$('#status');
 const sendButton=contactForm.querySelector('button[type="submit"]');
-contactForm.addEventListener('submit',()=>{
+const sendLabel=sendButton.querySelector('.send-label');
+const alternatives=$('#contact-alternatives');
+const emailFallback=$('#email-fallback');
+const copyFallback=$('#copy-fallback');
+const copyStatus=$('#copy-status');
+let sending=false;
+
+function contactData(){
+  return Object.fromEntries(new FormData(contactForm).entries());
+}
+function messageText(data){
+  return [data.name ? 'Imię: '+data.name : '', 'E-mail: '+data.email, '', data.message].join('\n').trim();
+}
+function updateFallback(){
+  const data=contactData();
+  emailFallback.href='mailto:'+site.email+'?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(messageText(data));
+}
+function contactStatus(type,message){
+  statusText.dataset.state=type;
+  statusText.textContent=message;
+}
+function contactFailure(message){
+  contactStatus('error',message);
+  alternatives.hidden=false;
+  copyStatus.textContent='';
+  updateFallback();
+  sendLabel.textContent='Spróbuj ponownie';
+}
+contactForm.addEventListener('input',()=>{
+  if(!alternatives.hidden){
+    updateFallback();
+    copyStatus.textContent='';
+  }
+});
+copyFallback.addEventListener('click',async ()=>{
+  try {
+    await navigator.clipboard.writeText(messageText(contactData()));
+    copyStatus.textContent='Skopiowano zapytanie. Wklej je do wiadomości e-mail.';
+  } catch {
+    const field=contactForm.querySelector('textarea');
+    field.focus();
+    field.select();
+    copyStatus.textContent='Zaznaczono treść zapytania. Skopiuj ją ręcznie.';
+  }
+});
+contactForm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(sending) return;
+  const data=contactData();
+  if(!String(data.message||'').trim()){
+    contactForm.querySelector('textarea').focus();
+    contactFailure('Wpisz treść zapytania.');
+    return;
+  }
+  sending=true;
   sendButton.disabled=true;
-  statusText.textContent='Przekazujemy zapytanie do wysyłki…';
+  sendLabel.textContent='Wysyłanie…';
+  alternatives.hidden=true;
+  copyStatus.textContent='';
+  contactStatus('pending','Przekazujemy zapytanie do wysyłki…');
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+    // FormSubmit AJAX: żądanie bez przechodzenia na zewnętrzną stronę.
+    // Pozostawiamy zabezpieczenie antyspamowe i nie wyłączamy CAPTCHA.
+    delete data._next;
+    const response=await fetch('https://formsubmit.co/ajax/'+site.email,{
+      method:'POST',
+      headers:{'Accept':'application/json','Content-Type':'application/json'},
+      body:JSON.stringify(data),
+      signal:controller.signal
+    });
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const result=await response.json();
+    const providerMessage=String(result.message||'');
+    if(/activat|confirm.{0,30}email|verify.{0,30}email/i.test(providerMessage)&&!(/successfully activated/i.test(providerMessage))){
+      contactFailure('Formularz oczekuje na aktywację. Treść została zachowana. Skontaktuj się z nami bezpośrednio lub spróbuj ponownie później.');
+      return;
+    }
+    if(result.success!==true && result.success!=='true') throw new Error('Submission not confirmed');
+    // Nie usuwaj tekstu zmienionego przez klienta w trakcie wysyłki.
+    const current=contactData();
+    if(current.name===data.name && current.email===data.email && current.message===data.message) contactForm.reset();
+    contactStatus('success','Dziękujemy! Formularz został przyjęty do wysyłki. Skontaktujemy się z Tobą na podany adres e-mail.');
+    sendLabel.textContent='Wyślij zapytanie';
+  }catch{
+    contactFailure('Nie udało się potwierdzić wysyłki. Twoje zapytanie nadal jest w formularzu. Możesz spróbować ponownie lub wysłać je bezpośrednio e-mailem.');
+  }finally{
+    clearTimeout(timeout);
+    sending=false;
+    sendButton.disabled=false;
+  }
 });
 addEventListener('pageshow',()=>{
-  sendButton.disabled=false;
-  statusText.textContent='';
+  if(!sending) sendButton.disabled=false;
 });

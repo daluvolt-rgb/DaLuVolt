@@ -137,3 +137,15 @@ header>a:first-child{width:36vw}
 .confirmation-inner img{width:min(230px,60vw);display:block;margin-bottom:32px}
 .confirmation-inner h1{font-size:clamp(44px,6vw,82px);margin:18px 0 25px}
 .confirmation-inner .primary{margin-top:22px}
+
+/* v0.3.1 — obsługa błędów wysyłki bez opuszczania strony */
+#contact-form .send-label{font-size:inherit;margin:0;line-height:1.5}
+#status:not(:empty){border:1px solid #ffffff36;background:#080809c9;border-radius:10px;padding:14px 16px;line-height:1.55;margin:16px 0}
+#status[data-state=error]{border-color:#eaa86c;color:#ffe0bf}
+#status[data-state=success]{border-color:#7dc7a0;color:#d4ffdf}
+#status[data-state=pending]{border-color:#e4c15a;color:#ffebac}
+#contact-alternatives{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+#contact-alternatives .outline{font-size:14px;padding:11px 16px}
+#copy-fallback{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#copy-status{font-size:13px;width:100%;margin:0;color:#c3c3c7}
+#copy-status:empty{display:none}
