@@ -1,5 +1,10 @@
 # Historia wersji
 
+## v0.3.0 — 2026-12-23
+- Formularz ofertowy z wysyłką przez FormSubmit na daluvolt@gmail.com (wymaga jednorazowej aktywacji odbiorcy).
+- Temat wiadomości: [Oferta] Nowe zapytanie ze strony DA LU VOLT.
+- Pole e-mail do odpowiedzi, zabezpieczenie antyspamowe i strona potwierdzenia.
+
 ## v0.2.1 — 2026-12-23
 - Jednolite czarne tło wokół filmu, bez prześwitów poprzedniego zdjęcia.
 

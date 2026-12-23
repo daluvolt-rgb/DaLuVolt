@@ -127,21 +127,14 @@ for(const p of site.projects){
   add(card,'h3',p.title);
   add(card,'p',p.description);
 }
+const contactForm=$('#contact-form');
 const statusText=$('#status');
-statusText.textContent=site.email?'Otworzymy program pocztowy. Możesz też napisać na '+site.email:'Wersja demonstracyjna. Adres firmy nie został jeszcze ustawiony. Możesz skopiować treść zapytania.';
-if(!site.email) $('form button').textContent='Kopiuj zapytanie';
-$('form').onsubmit=async e=>{
-  e.preventDefault();
-  const field=$('textarea');
-  if(site.email){
-    location.href='mailto:'+site.email+'?subject=Smart%20Home&body='+encodeURIComponent(field.value);
-    return;
-  }
-  try{
-    await navigator.clipboard.writeText(field.value);
-    statusText.textContent='Skopiowano treść. Wiadomość nie została wysłana.';
-  }catch{
-    field.select();
-    statusText.textContent='Skopiuj zaznaczoną treść. Wiadomość nie została wysłana.';
-  }
-};
+const sendButton=contactForm.querySelector('button[type="submit"]');
+contactForm.addEventListener('submit',()=>{
+  sendButton.disabled=true;
+  statusText.textContent='Przekazujemy zapytanie do wysyłki…';
+});
+addEventListener('pageshow',()=>{
+  sendButton.disabled=false;
+  statusText.textContent='';
+});

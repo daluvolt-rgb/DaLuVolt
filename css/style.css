@@ -122,3 +122,18 @@ header>a:first-child{width:36vw}
 
 /* v0.2.1 — czarne pasy poza panoramicznym kadrem, bez prześwitów zdjęcia */
 #intro{background:#000}
+
+/* v0.3.0 — formularz kontaktowy */
+#contact-form label{display:block;font-weight:500}
+#contact-form input:not([type=hidden]){display:block;width:100%;border:1px solid #888;border-radius:8px;padding:14px;background:#111c;color:white;font:inherit;margin:10px 0 20px}
+#contact-form input:focus,#contact-form textarea:focus{outline:2px solid var(--gold);outline-offset:2px}
+#contact-form textarea{resize:vertical;min-height:120px}
+#contact-privacy{font-size:13px;line-height:1.55;color:#b9b9be;margin:4px 0 20px}
+#contact-privacy a{text-decoration:underline;color:inherit}
+#contact-form .primary:disabled{opacity:.65;cursor:wait}
+#status:empty{display:none}
+.confirmation{min-height:100svh;display:grid;place-items:center;padding:35px var(--pad);background:radial-gradient(ellipse at 50% 20%,#2c2412 0,#080809 70%)}
+.confirmation-inner{max-width:680px;text-align:left}
+.confirmation-inner img{width:min(230px,60vw);display:block;margin-bottom:32px}
+.confirmation-inner h1{font-size:clamp(44px,6vw,82px);margin:18px 0 25px}
+.confirmation-inner .primary{margin-top:22px}
