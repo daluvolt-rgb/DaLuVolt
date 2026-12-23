@@ -13,18 +13,27 @@ addEventListener('scroll',scrollHeader);
 scrollHeader();
 
 if(site.intro){
-  const v=$('#intro'), play=$('#play'), sound=$('#sound');
-  v.src='videos/'+site.intro;
+  const v=$('#intro'), play=$('#play'), sound=$('#sound'), expand=$('#expand');
+  v.muted=true;
+  v.defaultMuted=true;
   v.poster='images/dom.webp';
+  v.src='videos/'+site.intro;
   v.hidden=play.hidden=sound.hidden=false;
-  play.onclick=()=>v.paused?v.play():v.pause();
+  const fullScreen=v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen;
+  expand.hidden=!fullScreen;
+  expand.onclick=()=>{
+    if(fullScreen) {
+      try { const result=fullScreen.call(v); if(result?.catch) result.catch(()=>{}); } catch {}
+    }
+  };
+  play.onclick=()=>{ if(v.paused) v.play().catch(()=>{}); else v.pause(); };
   v.onplay=()=>play.textContent='Pauza';
   v.onpause=()=>play.textContent='Odtwórz';
   sound.onclick=()=>{
     v.muted=!v.muted;
     sound.textContent=v.muted?'Włącz dźwięk':'Wycisz';
   };
-  v.onerror=()=>v.hidden=play.hidden=sound.hidden=true;
+  v.onerror=()=>v.hidden=play.hidden=sound.hidden=expand.hidden=true;
   if(!reduced) v.play().catch(()=>{});
 }
 if(site.process){

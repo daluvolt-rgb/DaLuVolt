@@ -1,7 +1,7 @@
 // Po dodaniu filmu wpisz jego nazwę zamiast pustego tekstu, np. "intro.mp4".
 const site = {
   email: "", // docelowy adres do zapytań
-  intro: "",
+  intro: "daluvolt-intro.mp4",
   process: "",
   // Nazwy zdjęć z images/ oraz opis. Pusta lista ukrywa sekcję i link.
   projects: [

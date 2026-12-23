@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DA⚡LU VOLT — Inteligentne domy | Wrocław i okolice</title>
 <meta name="description" content="Projektujemy i uruchamiamy inteligentne domy we Wrocławiu i okolicach. Wypróbuj sterowanie domem w interaktywnym demo.">
-<link rel="stylesheet" href="css/style.css">
-<script defer src="js/config.js"></script>
-<script defer src="js/main.js"></script>
+<link rel="stylesheet" href="css/style.css?v=0.2.0">
+<script defer src="js/config.js?v=0.2.0"></script>
+<script defer src="js/main.js?v=0.2.0"></script>
 </head>
 <body>
 <header>
@@ -17,16 +17,20 @@
 <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
 </header>
 <main>
-<section id="start">
-<img class="hero" src="images/dom.webp" alt="" fetchpriority="high">
-<video class="hero" id="intro" hidden muted loop playsinline></video>
-<div class="copy">
-<small>Inteligentne domy</small>
-<h1>Dom, który myśli<br>za Ciebie.</h1>
-<button class="primary" data-demo>Wypróbuj demo <span>↗</span></button>
-<a class="more" href="#oferta">Poznaj rozwiązania ↓</a>
+<section id="start" aria-label="DA LU VOLT — inteligentne domy">
+<div class="intro-stage">
+  <img class="hero" src="images/dom.webp" alt="" fetchpriority="high">
+  <video class="hero" id="intro" aria-label="Film prezentacyjny DA LU VOLT" hidden muted loop playsinline preload="metadata"></video>
+  <div class="controls" aria-label="Sterowanie filmem">
+    <button id="play" hidden>Odtwórz</button>
+    <button id="sound" hidden>Włącz dźwięk</button>
+    <button id="expand" hidden>Pełny ekran</button>
+  </div>
 </div>
-<div class="controls"><button id="sound" hidden>Włącz dźwięk</button><button id="play" hidden>Odtwórz</button></div>
+<div class="copy">
+  <div class="intro-heading"><small>Inteligentne domy</small><h1>Dom, który myśli za Ciebie.</h1></div>
+  <div class="intro-actions"><button class="primary" data-demo>Wypróbuj demo <span>↗</span></button><a class="more" href="#oferta">Poznaj rozwiązania ↓</a></div>
+</div>
 </section>
 <section id="oferta" class="wrap">
 <h2>Odkryj inteligentny dom.</h2>
@@ -48,7 +52,7 @@
 <p id="status" role="status"></p></form>
 </section>
 </main>
-<footer><a href="#start">© DA⚡LU VOLT</a><a href="#start">Wróć na górę ↑</a></footer>
+<footer><a href="#start">© DA⚡LU VOLT <span class="version">v0.2.0</span></a><a href="#start">Wróć na górę ↑</a></footer>
 <dialog aria-labelledby="title"><button aria-label="Zamknij" id="close">×</button><h2 id="title"></h2><div id="body"></div><a class="outline" href="#kontakt">Umów rozmowę ↗</a></dialog>
 <template id="demo">
 <div class="room"><img src="images/advanced.webp" alt="Salon demonstracyjny"><div></div></div>
