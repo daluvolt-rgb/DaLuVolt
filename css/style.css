@@ -119,3 +119,6 @@ header>a:first-child{width:36vw}
   .intro-actions{gap:16px}
 }
 @media(max-height:550px) and (min-width:851px){#start{min-height:0}.intro-stage{max-height:none;min-height:0}}
+
+/* v0.2.1 — czarne pasy poza panoramicznym kadrem, bez prześwitów zdjęcia */
+#intro{background:#000}

@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.2.1 — 2026-12-23
+- Jednolite czarne tło wokół filmu, bez prześwitów poprzedniego zdjęcia.
+
 ## v0.2.0 — 2026-12-23
 - Film prezentacyjny na początku strony, automatycznie odtwarzany bez dźwięku (z możliwością jego włączenia), z pauzą i pełnym ekranem.
 - Zachowany cały kadr filmu na małych ekranach i wersja zoptymalizowana do Internetu.
