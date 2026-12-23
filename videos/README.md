@@ -1,0 +1,1 @@
+Tutaj wstaw filmy MP4 (H.264, dźwięk AAC). Podaj nazwy w js/config.js w polach intro, process i movie. Wielkość liter ma znaczenie. Film główny startuje bez dźwięku i ma przyciski pauzy oraz dźwięku. Przy ograniczonym ruchu start jest ręczny. Wersja początkowa korzysta ze zdjęć.
