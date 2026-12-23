@@ -145,7 +145,7 @@ function messageText(data){
 }
 function updateFallback(){
   const data=contactData();
-  emailFallback.href='mailto:'+site.email+'?subject='+encodeURIComponent(data._subject)+'&body='+encodeURIComponent(messageText(data));
+  emailFallback.href='mailto:'+site.email+'?subject='+encodeURIComponent(data.subject)+'&body='+encodeURIComponent(messageText(data));
 }
 function contactStatus(type,message){
   statusText.dataset.state=type;
@@ -193,10 +193,9 @@ contactForm.addEventListener('submit',async e=>{
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),20000);
   try{
-    // FormSubmit AJAX: żądanie bez przechodzenia na zewnętrzną stronę.
-    // Pozostawiamy zabezpieczenie antyspamowe i nie wyłączamy CAPTCHA.
-    delete data._next;
-    const response=await fetch('https://formsubmit.co/ajax/'+site.email,{
+    // Web3Forms AJAX: żądanie bez przechodzenia na zewnętrzną stronę.
+    delete data.redirect;
+    const response=await fetch(contactForm.action,{
       method:'POST',
       headers:{'Accept':'application/json','Content-Type':'application/json'},
       body:JSON.stringify(data),
@@ -204,11 +203,6 @@ contactForm.addEventListener('submit',async e=>{
     });
     if(!response.ok) throw new Error('HTTP '+response.status);
     const result=await response.json();
-    const providerMessage=String(result.message||'');
-    if(/activat|confirm.{0,30}email|verify.{0,30}email/i.test(providerMessage)&&!(/successfully activated/i.test(providerMessage))){
-      contactFailure('Formularz oczekuje na aktywację. Treść została zachowana. Skontaktuj się z nami bezpośrednio lub spróbuj ponownie później.');
-      return;
-    }
     if(result.success!==true && result.success!=='true') throw new Error('Submission not confirmed');
     // Nie usuwaj tekstu zmienionego przez klienta w trakcie wysyłki.
     const current=contactData();

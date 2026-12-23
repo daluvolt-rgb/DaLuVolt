@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.3.2 — 2026-12-23
+- Zmieniono dostawcę wysyłki formularza na Web3Forms.
+- Zachowano wysyłkę bez przeładowania strony i obsługę błędów.
+
 ## v0.3.1 — 2026-12-23
 - Wysyłka formularza asynchronicznie, bez przechodzenia na zewnętrzną stronę.
 - Przy awarii lub braku potwierdzenia treść zostaje w formularzu; dostępne są ponowienie, bezpośredni e-mail oraz skopiowanie zgłoszenia.

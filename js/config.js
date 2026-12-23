@@ -1,6 +1,6 @@
 // Po dodaniu filmu wpisz jego nazwę zamiast pustego tekstu, np. "intro.mp4".
 const site = {
-  email: "daluvolt@gmail.com", // firmowy adres kontaktowy; formularz wysyła przez FormSubmit
+  email: "daluvolt@gmail.com", // firmowy adres kontaktowy; formularz wysyła przez Web3Forms
   intro: "daluvolt-intro.mp4",
   process: "",
   // Nazwy zdjęć z images/ oraz opis. Pusta lista ukrywa sekcję i link.
