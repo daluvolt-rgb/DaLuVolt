@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.3.3 — 2026-12-23
+- Zdjęcie nowoczesnego domu w tle sekcji „Dom, który myśli za Ciebie.” z przyciemnieniem i kadrowaniem dla telefonów.
+- Film oraz działanie demo i formularza bez zmian.
+
 ## v0.3.2 — 2026-12-23
 - Zmieniono dostawcę wysyłki formularza na Web3Forms.
 - Zachowano wysyłkę bez przeładowania strony i obsługę błędów.

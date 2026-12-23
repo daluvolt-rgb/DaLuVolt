@@ -149,3 +149,24 @@ header>a:first-child{width:36vw}
 #copy-fallback{font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #copy-status{font-size:13px;width:100%;margin:0;color:#c3c3c7}
 #copy-status:empty{display:none}
+
+/* v0.3.3 — fotografia w sekcji zaproszenia do demo, niezależnie od filmu */
+#start .copy{
+  min-height:220px;
+  padding:44px var(--pad) 50px;
+  background:
+    linear-gradient(0deg,#080809 0%,transparent 34%),
+    linear-gradient(90deg,rgba(5,5,5,.88) 0%,rgba(5,5,5,.64) 48%,rgba(5,5,5,.46) 100%),
+    #080809 url(../images/dom.webp) center 55%/cover no-repeat;
+}
+.intro-heading,.intro-actions .more{text-shadow:0 2px 12px #000b}
+@media(max-width:850px){
+  #start .copy{
+    min-height:300px;
+    padding:34px var(--pad) 48px;
+    background:
+      linear-gradient(0deg,#080809 0%,transparent 30%),
+      linear-gradient(90deg,rgba(5,5,5,.76) 0%,rgba(5,5,5,.52) 66%,rgba(5,5,5,.36) 100%),
+      #080809 url(../images/dom.webp) 63% center/cover no-repeat;
+  }
+}
