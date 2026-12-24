@@ -5,11 +5,21 @@ const unit=a=>mul(a,1/(length(a)||1));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 // Aerial chase shot: the mower is ahead of the optical centre, so its freshly
 // cut track has room in the foreground. Heading is the model's Y rotation.
-export function mowerDronePose(x,z,heading){
+export function mowerDronePose(x,z,heading,trees=[]){
  const fx=Math.sin(heading),fz=Math.cos(heading),rx=fz,rz=-fx;
+ // Raise and shorten the chase rig smoothly near tree crowns. Test the
+ // horizontal sight corridor; the stricter clearance avoids painter overlap.
+ const dx=-fx*3.2+rx*.38,dz=-fz*3.2+rz*.38,den=dx*dx+dz*dz;
+ let risk=0;
+ for(const [tx,tz,h] of trees){
+   const t=clamp(((tx-x)*dx+(tz-z)*dz)/den,0,1);
+   const gap=Math.hypot(tx-x-t*dx,tz-z-t*dz)-h*.48;
+   const near=clamp((1.1-gap)/1.1,0,1);risk=Math.max(risk,near*near*(3-2*near));
+ }
+ const back=3.2-1.95*risk,height=3.8+1.55*risk;
  return {
-   position:[x-fx*3.2+rx*.38,3.8,z-fz*3.2+rz*.38],
-   target:[x-fx*.82,.06,z-fz*.82]
+   position:[x-fx*back+rx*.38,height,z-fz*back+rz*.38],
+   target:[x-fx*(.82-.25*risk),.06,z-fz*(.82-.25*risk)]
  };
 }
 export function transformView({position,target,fov,width,height},gesture){

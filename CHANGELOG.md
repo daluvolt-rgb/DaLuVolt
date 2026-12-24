@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.13 — 2026-12-24
+- Kamera z drona automatycznie podnosi się i skraca dystans za kosiarką w pobliżu drzew, ograniczając zasłonięcie robota podczas dojazdu i powrotu do stacji.
+
 ## v0.4.12 — 2026-12-24
 - Kliknięcie kosiarki w modelu lub przycisku Robot 3D uruchamia płynny widok z drona za robotem; kamera podąża za kierunkiem jazdy i pokazuje ślady koszenia. Gesty i wybór pomieszczenia nadal przywracają sterowanie ręczne lub zwykły kadr.
 

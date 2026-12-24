@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.12';
-import {energyState} from './state.js?v=0.4.12';
-import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.12';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.12';
+import {createSoftwareRenderer} from './software.js?v=0.4.13';
+import {energyState} from './state.js?v=0.4.13';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.13';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.13';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -194,7 +194,8 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    sphere(x+h*.20,h*.7,z-h*.10,h*.23,leaf2);sphere(x-h*.245,h*.73,z+h*.11,h*.24,leaf2);
  }
  let seed=41;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(const [x,z,h] of [[-13,5,3.4],[-14,-3,3],[-13,11,3.3],[-6,13,3.4],[2,13,3.2],[11,12,3.8],[14,7,3.1],[14,-3,3.2],[10,-12,3.6],[-6,-12,3.3]])tree(x,z,h);
+ const treeLocations=[[-13,5,3.4],[-14,-3,3],[-13,11,3.3],[-6,13,3.4],[2,13,3.2],[11,12,3.8],[14,7,3.1],[14,-3,3.2],[10,-12,3.6],[-6,-12,3.3]];
+ for(const [x,z,h] of treeLocations)tree(x,z,h);
  for(let i=0;i<30;i++){const x=-14+i*.94,z=14;const r=.23+rand()*.16;sphere(x,r,z,r,i%2?leaf:leaf2,scene,[1,.7,1])}
  for(let i=0;i<15;i++){const z=-10+i*1.4;sphere(15,.24,z,.38,leaf2,scene,[1,.7,1])}
  // Real sources and emissive fixtures for visible device state.
@@ -337,7 +338,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    'garage:gate':{center:[-9.98,1.3,-3.5],camera:[-16,4.7,0.2]}
  };
  function frameMower(){
-   const pose=mowerDronePose(mower.position.x,mower.position.z,mower.rotation.y);
+   const pose=mowerDronePose(mower.position.x,mower.position.z,mower.rotation.y,treeLocations);
    desiredPos.fromArray(pose.position);target.fromArray(pose.target);
  }
  function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower)frameMower();manualView=false;const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
