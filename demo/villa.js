@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.5';
-import {energyState} from './state.js?v=0.4.5';
+import {createSoftwareRenderer} from './software.js?v=0.4.6';
+import {energyState} from './state.js?v=0.4.6';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -259,7 +259,15 @@ export function createVilla(host,selectRoom){
  for(const [id,x,z] of floors){const name={garage:'GARAŻ',kitchen:'KUCHNIA',living:'SALON',bedroom:'SYPIALNIA',bath:'ŁAZIENKA'}[id];const can=document.createElement('canvas');can.width=256;can.height=64;const ctx=can.getContext('2d');ctx.fillStyle='#192127';ctx.globalAlpha=.92;ctx.fillRect(0,0,256,64);ctx.globalAlpha=1;ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7f3e8';ctx.fillText(name,128,32);const spr=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(can),depthTest:false,transparent:true}));spr.position.set(x,1.35,z);spr.scale.set(2.5,.63,1);scene.add(spr);labels.push(spr)}
  let state=null,mode='home',angle=Math.atan2(23,24),target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  camera.position.copy(desiredPos);camera.lookAt(look);
- function focus(id,instant=false){mode=id==='tech'?'home':specs[id]?id:'home';const spec=specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(mode==='home'){angle=Math.atan2(23,24)}const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
+ const closeups={
+   'living:tv':{center:[6,1.55,-6.25],camera:[7.2,3.8,-1.7]},
+   'living:ac':{center:[8.4,2.1,-6.25],camera:[9.5,4.0,-2.4]},
+   'living:blind':{center:[6,1.45,0],camera:[10,5.1,7.8]},
+   'kitchen:blind':{center:[-1.1,1.45,0],camera:[2.1,4.6,6.1]},
+   'bedroom:blind':{center:[-4,1.45,2.5],camera:[2.0,4.6,5.2]},
+   'garage:gate':{center:[-9.98,1.3,-3.5],camera:[-16,4.7,0.2]}
+ };
+ function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(mode==='home'){angle=Math.atan2(23,24)}const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
   // Keep the controlled window and door visible in the cutaway, using the full window frame only.
   for(const [k,b] of Object.entries(blinds))b.shade.parent.visible=true;
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
@@ -299,7 +307,7 @@ export function createVilla(host,selectRoom){
  const resize=()=>{const {width,height}=host.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width/height<1?55:width/height>2?47:42;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(host);resize();
  let prev=performance.now(),clock=0,mow=0,mowPos=V(13,.0,10);
  function frame(now){
-   const dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-dt*3);
+   const elapsed=Math.max(0,(now-prev)/1000),dt=Math.min(.05,elapsed);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-Math.min(.5,elapsed)*3.3);
    camera.position.lerp(desiredPos,smooth);look.lerp(target,smooth);camera.lookAt(look);
    if(state){
      animateLights(state,smooth);
@@ -325,5 +333,5 @@ export function createVilla(host,selectRoom){
    }
    renderer.render(scene,camera);requestAnimationFrame(frame)
  }
- requestAnimationFrame(frame);return {software:!!renderer.isSoftware,focus(id,instant){focus(id,instant);if(state)update(state)},update};
+ requestAnimationFrame(frame);return {software:!!renderer.isSoftware,focus(id,instant,detail){focus(id,instant,detail);if(state)update(state)},update};
 }

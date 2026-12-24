@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.6 — 2026-12-24
+- Sceny odtwarzają kolejno ujęcia kamery i rzeczywiste zmiany stanu symulacji: osobne zbliżenia TV, klimatyzacji, rolet i bramy, gaszenie lub zapalanie świateł w pokojach oraz ogród.
+- Pokaz pomija niezmieniane urządzenia i funkcje spoza pakietu, synchronizuje HA na każdym etapie, wyświetla postęp i pozwala przerwać sekwencję. Idę spać i Wychodzę kończą widokiem posesji, Kino pozostaje w salonie.
+
 ## v0.4.5 — 2026-12-24
 - Ulepszono sportowy model samochodu elektrycznego i jego ustawienie przodem do bramy; brama nie wysuwa się ponad dach.
 - Klimatyzacja ma oryginalną kartę HA z trybem chłodzenia i nastawą temperatury oraz animowane fale powietrza.

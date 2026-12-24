@@ -55,19 +55,44 @@ export function setTier(state,tier){
 
 }
 export function setTime(state,time){if(!TIMES[time])return;state.time=time;}
-export function runScene(state,id){
- const scene=SCENES.find(s=>s.id===id);if(!scene||scene.tier>state.tier)return false;
- const set=(id,v)=>setValue(state,id,v);
- const lights=(v)=>DEVICES.filter(d=>d.kind==='light'&&d.room!=='garden').forEach(d=>set(d.id,v));
- const blinds=v=>['kitchen','living','bedroom'].forEach(r=>set('cover.'+r,v));
- const garden=v=>DEVICES.filter(d=>d.kind==='light'&&d.room==='garden').forEach(d=>set(d.id,v));
- state.scene=id;
- switch(id){
- case 'cinema':setTime(state,'evening');state.room='living';set('light.living_main',0);set('light.living_led',50);set('cover.living',0);set('switch.tv',1);break;
- case 'sleep':setTime(state,'night');state.room='home';lights(0);blinds(0);garden(65);set('switch.tv',0);set('switch.ac',0);set('switch.circulation',0);set('switch.alarm',1);set('cover.garage',0);break;
- case 'away':setTime(state,'day');state.room='home';lights(0);blinds(0);garden(0);set('switch.tv',0);set('switch.ac',0);set('switch.circulation',0);set('climate.heating',18);set('switch.alarm',1);set('cover.garage',0);break;
+// A single source of truth for both cinematic playback and instant scene application.
+// Skip actions already in their target state and unavailable functions.
+export function sceneSteps(state,id){
+ const sc=SCENES.find(s=>s.id===id);if(!sc||sc.tier>state.tier)return [];
+ const steps=[];
+ const add=(room,detail,label,changes)=>{const actions=changes.filter(([key,v])=>BY_ID[key].tier<=state.tier&&state.values[key]!==v);if(actions.length)steps.push({room,detail,label,actions})};
+ const light=(room,v)=>DEVICES.filter(d=>d.room===room&&d.kind==='light').map(d=>[d.id,v]);
+ const offLights=(room,label)=>add(room,'room',label,light(room,0));
+ const blind=(room,label)=>add(room,'blind',label,[['cover.'+room,0]]);
+ if(state.time!==sc.time)steps.push({room:id==='cinema'?'living':'home',detail:'room',label:sc.time==='night'?'Zapada noc':sc.time==='day'?'Tryb dzienny':'Nadchodzi wieczór',time:sc.time,actions:[]});
+ if(id==='cinema'){
+   blind('living','Salon · zamykam rolety');
+   add('living','room','Salon · światło centralne OFF, LED 50%',[['light.living_main',0],['light.living_led',50]]);
+   add('living','tv','Salon · włączam telewizor',[['switch.tv',1]]);
+ }else{
+   add('living','tv','Salon · wyłączam telewizor',[['switch.tv',0]]);
+   add('living','ac','Salon · wyłączam klimatyzację',[['switch.ac',0]]);
+   offLights('living','Salon · gaszę światła');blind('living','Salon · zamykam rolety');
+   offLights('kitchen','Kuchnia · gaszę światła');blind('kitchen','Kuchnia · zamykam roletę');
+   offLights('bedroom','Sypialnia · gaszę światła');blind('bedroom','Sypialnia · zamykam roletę');
+   offLights('bath','Łazienka · gaszę światło');
+   add('bath','room','Łazienka · wyłączam cyrkulację',[['switch.circulation',0]]);
+   offLights('garage','Garaż · gaszę światło');
+   add('garage','gate','Garaż · zamykam bramę',[['cover.garage',0]]);
+   if(id==='away')add('tech','room','Energia · ogrzewanie 18°C',[['climate.heating',18]]);
+   add('garden','room',id==='sleep'?'Ogród · włączam oświetlenie':'Ogród · gaszę oświetlenie',light('garden',id==='sleep'?65:0));
+   add('home','room','Dom · uzbrajam tryb nocny alarmu',[['switch.alarm',1]]);
  }
- return true;
+ return steps;
+}
+export function applySceneStep(state,step){
+ if(step.time)setTime(state,step.time);
+ for(const [key,value] of step.actions)setValue(state,key,value);
+}
+export function runScene(state,id){
+ const sc=SCENES.find(s=>s.id===id);if(!sc||sc.tier>state.tier)return false;
+ for(const step of sceneSteps(state,id))applySceneStep(state,step);
+ state.scene=id;state.room=sc.room;return true;
 }
 export function roomDevices(state){
  if(state.room==='home')return DEVICES.filter(d=>['light.garden_trees','light.garden_pool','light.garden_path','cover.garage','switch.irrigation1','switch.irrigation2','switch.irrigation3','switch.mower'].includes(d.id));

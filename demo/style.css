@@ -60,3 +60,8 @@
 @keyframes powerFlow{from{background-position:0 0}to{background-position:21px 0}}
 @media(max-width:850px){.energy-flow{padding:4px 8px;gap:3px}.flow-metric span{font-size:10px}.flow-metric strong{font-size:12px}.viewer .scenes{width:100%}.viewer .scenes button{min-height:31px}}
 @media(prefers-reduced-motion:reduce){.flow-stream{animation:none}}
+
+/* Stop remains reachable next to the currently narrated scene step. */
+#scene-stop{pointer-events:auto;background:#292d33;color:#fff;border:1px solid #ffffff38;border-radius:6px;padding:4px 7px;font-size:12px;line-height:1;flex:none}
+#scene-stop[hidden]{display:none}
+@media(max-width:850px){#scene-stop{padding:5px;font-size:11px}.live-status:has(#scene-stop:not([hidden])){max-width:60%}}

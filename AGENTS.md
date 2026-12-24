@@ -45,6 +45,8 @@ Ten plik jest wspólną instrukcją dla ludzi i asystentów AI pracujących nad 
 - Sekcja realizacji i pozycja menu pojawiają się, gdy dodano projekty. Nie wymyślaj prawdziwych realizacji, cen, referencji ani obietnic firmowych. Zdjęcia ilustracyjne nie są dowodem wykonania projektu.
 - Technologie komunikowane na stronie: WAGO, KNX, Shelly i Home Assistant. Dodatkowe konkretne deklaracje uzgodnij z właścicielami.
 
+- Od v0.4.6 sceny mają formę sekwencji filmowej: kamera najpierw kadruje urządzenie/pomieszczenie, następnie wykonuje i pokazuje zmianę stanu, po czym przechodzi do następnego etapu. Pomijaj niezmieniane i niedostępne urządzenia, utrzymuj synchronizację HA, umożliwiaj przerwanie sceny. Idę spać i Wychodzę kończą widokiem całej posesji, Kino / TV salonem.
+
 ## 6. Formularz kontaktowy
 
 - Przycisk główny: "Wyślij zapytanie". Odbiorca firmowy: daluvolt@gmail.com. Temat wiadomości ma zaczynać się od [Oferta].
