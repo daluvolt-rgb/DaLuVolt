@@ -1,9 +1,10 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
+import {createSoftwareRenderer} from './software.js?v=0.4.1';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,180);
- const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.outputColorSpace=T.SRGBColorSpace;
+ let renderer;try {const probe=document.createElement('canvas');if(!probe.getContext('webgl2')&&!probe.getContext('webgl'))throw Error('WebGL disabled');renderer=new T.WebGLRenderer({canvas:probe,antialias:true,alpha:false,powerPreference:'high-performance'});}catch{renderer=createSoftwareRenderer(T);}
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=innerWidth>850&&!renderer.isSoftware;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.outputColorSpace=T.SRGBColorSpace;
  host.replaceChildren(renderer.domElement);
  scene.background=new T.Color('#718795');scene.fog=new T.FogExp2('#718795',.009);
  const hemi=new T.HemisphereLight('#b9dcf4','#695c46',2.2);scene.add(hemi);
@@ -196,5 +197,5 @@ export function createVilla(host,selectRoom){
    }
    renderer.render(scene,camera);requestAnimationFrame(frame)
  }
- requestAnimationFrame(frame);return {focus(id,instant){focus(id,instant);if(state)update(state)},update};
+ requestAnimationFrame(frame);return {software:!!renderer.isSoftware,focus(id,instant){focus(id,instant);if(state)update(state)},update};
 }

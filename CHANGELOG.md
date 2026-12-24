@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.1 — 2026-12-24
+- Dodano niezależny renderer programowy Canvas2D dla przeglądarek bez WebGL: ten sam przestrzenny model, sterowanie i animacje w uproszczonej jakości.
+- Dookreślono nazwy urządzeń na widoku całego domu. Zweryfikowano oryginalne osadzane karty Home Assistant.
+
 ## v0.4.0 — 2026-12-24
 - Dodano pierwszą wersję samodzielnego demo Smart Villa 190: model koncepcyjny 3D, przełącznik pakietów, pomieszczenia, sceny dnia/nocy, ogród i symulacja energii.
 - Oryginalne osadzane karty Home Assistant z symulowanym backendem, panel DaLuVolt jako alternatywa oraz blokady funkcji w zależności od pakietu i pogody.

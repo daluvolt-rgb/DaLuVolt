@@ -1,8 +1,9 @@
-import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.0';
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const status=t=>$('#scene-status').textContent=t;
+const deviceName=d=>state.room==='home'&&d.room!=='home'?ROOMS.find(r=>r.id===d.room).name+' · '+d.name:d.name;
 const valueLabel=(d,v)=>d.kind==='switch'?(v?'Włączone':'Wyłączone'):d.kind==='cover'?v+'% otwarcia':v?v+'% jasności':'Wyłączone';
 function selectRoom(id){if(!ROOMS.some(r=>r.id===id))return;state.room=id;render();model?.focus(id)}
 function announceDevice(d,v){status(d.name+' · '+valueLabel(d,v))}
@@ -39,7 +40,7 @@ function consumeHA(e){
  changes.forEach(([id,v])=>change(id,v,'ha'));
 }
 function cardConfig(d){
- return {type:'tile',entity:d.id,name:d.name,vertical:false,tap_action:{action:'more-info'},icon_tap_action:{action:d.kind==='cover'?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:{})}
+ return {type:'tile',entity:d.id,name:deviceName(d),vertical:false,tap_action:{action:'more-info'},icon_tap_action:{action:d.kind==='cover'?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:{})}
 }
 function renderHA(list,container){
  provider=el('ha-embed-provider');provider.setAttribute('color-scheme','dark');provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity);provider.addEventListener('states-changed',consumeHA);
@@ -47,7 +48,7 @@ function renderHA(list,container){
  container.append(provider);
 }
 function nativeDevice(d){
- const card=el('div','device');card.dataset.device=d.id;const row=el('div','device-row'),name=el('div','device-name');name.append(el('b','',d.name),el('small','value-label',valueLabel(d,state.values[d.id])));row.append(name);
+ const card=el('div','device');card.dataset.device=d.id;const row=el('div','device-row'),name=el('div','device-name');name.append(el('b','',deviceName(d)),el('small','value-label',valueLabel(d,state.values[d.id])));row.append(name);
  const toggle=el('button','toggle');toggle.type='button';toggle.setAttribute('aria-label',d.name);toggle.setAttribute('aria-pressed',String(!!state.values[d.id]));toggle.addEventListener('click',()=>change(d.id,state.values[d.id]?0:d.kind==='switch'?1:100));row.append(toggle);card.append(row);
  if(d.kind!=='switch'){
  const rr=el('div','range-row'),range=el('input');range.type='range';range.min='0';range.max='100';range.value=state.values[d.id];range.setAttribute('aria-label',d.name+(d.kind==='cover'?' — otwarcie':' — jasność'));range.addEventListener('input',()=>change(d.id,range.value));rr.append(range);const out=el('output','',state.values[d.id]+'%');rr.append(out);
@@ -91,4 +92,4 @@ render();
 const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
 script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
 script.onerror=()=>{haReady=false;render()};document.head.append(script);
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.0');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room,true);$('#model-status').hidden=true}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.1');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
