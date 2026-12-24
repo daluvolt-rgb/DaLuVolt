@@ -1,5 +1,10 @@
 # Historia wersji
 
+## v0.4.3 — 2026-12-24
+- Sceny przeniesiono do wizualizacji; na telefonie model i wybór pomieszczeń pozostają widoczne podczas przewijania urządzeń.
+- Rozdzielono powierzchnie tarasu, płytek, basenu i gruntu oraz poprawiono precyzję głębi i odbicia wody.
+- Energia pokazuje całą posesję; ogrzewanie ma nastawę temperatury w karcie HA i panelu awaryjnym. Usunięto przełącznik nadwyżek PV.
+
 ## v0.4.2 — 2026-12-24
 - Poprawiono kolejność rysowania gruntu, tarasu, basenu oraz dużych powierzchni w uproszczonym rendererze 3D.
 - Dostosowano kadrowanie widoku całej posesji.
@@ -52,3 +57,4 @@
 ## v0.1.0 — wersja początkowa
 - Modułowa strona DA LU VOLT z interaktywnym demo.
 - Punkt odtworzenia: commit `0eaf03aff93c6222b63b06c517d290a6c142aded`.
+

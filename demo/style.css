@@ -10,3 +10,42 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .device-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}.device-actions button{white-space:nowrap}
+
+/* Keep controls and model together, with scenes docked in the visualization. */
+.viewer{display:flex;flex-direction:column}
+.viewer-stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.viewer .scene-section{position:relative;flex:none;margin:0;padding:9px 14px 12px;background:#141a20;border-top:1px solid #ffffff20;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.viewer .scene-section h3{margin:0;color:#d9dce1;font-size:12px}
+.viewer .scenes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;width:min(100%,700px)}
+.viewer .scenes button{text-align:center;white-space:nowrap;padding:8px 5px;font-size:12px;min-height:36px}
+.device-head{margin-top:12px;padding-top:12px}
+.device-scroll{min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.panel{display:flex;flex-direction:column}
+.panel-head,.rooms,.device-head{flex:none}
+.temperature-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:9px 0 0}
+.temperature-controls button{min-width:42px;min-height:38px;font-size:20px;line-height:1}
+.temperature-controls output{font-size:23px;min-width:92px;text-align:center;color:#fff}
+.temperature-note{font-size:11px;color:var(--muted);text-align:center;margin:5px 0 0}
+@media(min-width:851px){.workspace{height:calc(100dvh - 77px);min-height:500px}.panel{height:100%;max-height:none;overflow:hidden}.viewer{height:100%;min-height:0}.viewer .scene-section{padding:10px 16px}.device-scroll{padding-right:3px}}
+@media(min-width:851px) and (max-width:1250px){.viewer .scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){
+ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .topbar{flex:none;padding:7px 10px;gap:5px 10px;min-height:0}
+ .top-title p{display:none}.brand{height:30px}
+ .packages{padding:2px}.packages button{padding:6px 3px}
+ .workspace{flex:1;min-height:0;height:auto;grid-template-rows:minmax(0,43%) minmax(0,1fr)}
+ .viewer{position:relative;height:auto;min-height:0}
+ .viewer .scene-section{padding:4px 8px;gap:0;justify-content:center}
+ .viewer .scene-section h3{display:none}
+ .viewer .scenes{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px}
+ .viewer .scenes button{font-size:11px;min-height:28px;padding:4px 2px}
+ .viewer-top{top:5px;left:6px;right:6px}.view-label{padding:4px 7px;font-size:11px}.view-label small{font-size:10px}
+ .view-button{font-size:11px;padding:6px 8px}.viewer-bottom{bottom:4px;left:6px;right:6px;gap:4px;align-items:center;justify-content:space-between}
+ .live-status{max-width:48%;font-size:10px;padding:4px 5px;gap:4px;line-height:1.15}.weather-control{padding:2px}.weather-control button{font-size:10px;padding:4px 3px}.model-note{display:none}
+ .panel{min-height:0;overflow:hidden;padding:7px 10px 0}
+ .panel-head{margin-bottom:5px;gap:7px}.panel-head h2{font-size:14px}.panel-head p{font-size:10px;margin:1px 0}.panel-icon{width:26px;height:26px;border-radius:6px;font-size:16px}
+ .rooms{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.rooms button{font-size:11px;min-height:29px;padding:3px 1px;gap:2px}
+ .device-head{margin:5px 0 4px;padding-top:5px}.device-head h3{font-size:13px}.device-head small{font-size:10px}.device-actions{gap:7px}.text-btn{font-size:11px}
+ .device-scroll{flex:1;padding-bottom:12px}
+}
+@media(max-width:850px) and (max-height:560px){body{height:auto;overflow:auto}.workspace{display:block}.viewer{height:260px;position:sticky;top:0;z-index:3}.panel{overflow:visible}.device-scroll{overflow:visible}.viewer-stage{min-height:145px}}

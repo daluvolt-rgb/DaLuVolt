@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.2)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.3)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -12,6 +12,8 @@ Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani pr
 ## Uzgodniona koncepcja i dalsze etapy
 
 Dom parterowy, płaski dach, przeszklenia, ogród, basen 8 × 4 m, docelowo dozbrojony model architektury z realistycznymi teksturami. Wybór Essential, Comfort, Exclusive; osobne widoki domu, kuchni, salonu, sypialni, łazienki, garażu, ogrodu i energii. Pobudka: otwarcie rolet, kawa, cyrkulacja zależnie od pakietu, kamera sypialnia → kuchnia; Kino: TV, LED, rolety; Idę spać: widok posesji, oświetlenie ogrodu i alarm w Exclusive. Garden: robot koszący, 3 strefy podlewania, blokady deszcz/koszenie. Następne etapy: ulepszanie modelu GLB/Blender, fotorealizm, rozbudowa scen i optymalizacja na słabszych urządzeniach.
+
+Na telefonie model i sceny są widoczne nad panelem; przewijana jest tylko lista urządzeń. Energia zachowuje widok całego domu; ogrzewanie w Comfort/Exclusive to symulowana encja climate.heating z nastawą 16–28°C co 0,5°C (karta HA lub panel prosty). Usunięto funkcję wykorzystania nadwyżek PV.
 
 ## Kontrola jakości
 
