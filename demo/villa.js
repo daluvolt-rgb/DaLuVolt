@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.7';
-import {energyState} from './state.js?v=0.4.7';
+import {createSoftwareRenderer} from './software.js?v=0.4.8';
+import {energyState} from './state.js?v=0.4.8';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -264,6 +264,7 @@ export function createVilla(host,selectRoom){
    }
    const castor=cyl(side*.142,.052,.224,.051,.035,mowerRubber,mower,12);castor.rotation.z=Math.PI/2;
  }
+ mower.traverse(o=>{if(o.isMesh)o.userData.aboveFloor=true});
  mower.scale.setScalar(1.09);
  mower.position.set(13,0,10);
  // Easily visible, world-anchored effects and labels, shared by GPU and CPU rendering.

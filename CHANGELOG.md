@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.8 — 2026-12-24
+- Poprawiono przycinanie powierzchni w awaryjnym rendererze Canvas2D przy bliskim ujęciu kamery, aby trawnik pozostawał widoczny pod robotem. Poprawiono kolejność rysowania jego kół i obudowy.
+
 ## v0.4.7 — 2026-12-24
 - Ulepszono własny model robota koszącego inspirowany Segway Navimow H: zaokrąglona szaro-pomarańczowa obudowa, koła z bieżnikiem, kamera, dioda stanu, stacja dokująca i obrót kół podczas jazdy.
 - W ogrodzie w pakiecie Exclusive dodano przycisk Robot 3D, który pozwala obserwować z bliska pracę robota. Zachowano logikę koszenia i podlewania.

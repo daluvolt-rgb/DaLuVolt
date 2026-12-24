@@ -13,7 +13,10 @@ export function createSoftwareRenderer(T) {
     scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.fillStyle=cssColor(scene.background||new T.Color('#718795'));ctx.fillRect(0,0,width,height);
-    const faces=[],sprites=[],particles=[],screens=[],lines=[],lights=[];let ambient=.9,directional=1;
+    const faces=[],sprites=[],particles=[],screens=[],lines=[],lights=[];const near=camera.near+.001,forward=camera.getWorldDirection(new T.Vector3());
+    const depthOf=point=>forward.dot(point.clone().sub(camera.position));
+    // Clip triangles straddling the near plane instead of dropping the entire surface.
+    function clipNear(poly){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=depthOf(a),db=depthOf(b),insideA=da>=near,insideB=db>=near;if(insideA)out.push(a);if(insideA!==insideB)out.push(a.clone().lerp(b,(near-da)/(db-da)));}return out;}let ambient=.9,directional=1;
     scene.traverseVisible(o=>{if(o.isHemisphereLight)ambient=o.intensity;if(o.isDirectionalLight)directional=o.intensity;if(o.isPointLight&&o.intensity>.01)lights.push({p:o.getWorldPosition(new T.Vector3()),c:o.color,i:o.intensity,d:o.distance||8})});
     scene.traverseVisible(o=>{
       if(o.isSprite){const q=projected(o.getWorldPosition(new T.Vector3()),camera);if(q&&o.material.map?.image)sprites.push({q,image:o.material.map.image,s:o.scale});return}
@@ -31,14 +34,15 @@ export function createSoftwareRenderer(T) {
       for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);world.push(v.clone());screen.push(projected(v,camera))}
       const count=index?index.count:a.count;
       for(let j=0;j<count;j+=3){
-        const ia=index?index.getX(j):j,ib=index?index.getX(j+1):j+1,ic=index?index.getX(j+2):j+2,A=screen[ia],B=screen[ib],C=screen[ic];if(!A||!B||!C)continue;
-        if(Math.max(A.x,B.x,C.x)<-5||Math.min(A.x,B.x,C.x)>width+5||Math.max(A.y,B.y,C.y)<-5||Math.min(A.y,B.y,C.y)>height+5)continue;
+        const ia=index?index.getX(j):j,ib=index?index.getX(j+1):j+1,ic=index?index.getX(j+2):j+2,A=screen[ia],B=screen[ib],C=screen[ic];
+        if(A&&B&&C&&(Math.max(A.x,B.x,C.x)<-5||Math.min(A.x,B.x,C.x)>width+5||Math.max(A.y,B.y,C.y)<-5||Math.min(A.y,B.y,C.y)>height+5))continue;
+        if(!A&&!B&&!C)continue;
         ab.subVectors(world[ib],world[ia]);ac.subVectors(world[ic],world[ia]);normal.crossVectors(ab,ac).normalize();center.copy(world[ia]).add(world[ib]).add(world[ic]).multiplyScalar(1/3);
         if(normal.dot(v.subVectors(camera.position,center))<=0&&mat.side!==T.DoubleSide)continue;
         let intensity=.11+ambient*.22+Math.max(0,normal.dot(sunDir))*directional*.24;
         const lc=[0,0,0];for(const l of lights){const dist=l.p.distanceTo(center);if(dist>l.d)continue;const q=Math.min(.85,l.i/(14+dist*dist*4))*.45;lc[0]+=q*l.c.r;lc[1]+=q*l.c.g;lc[2]+=q*l.c.b}
         const c=mat.color||new T.Color('#aaaaaa'),color=cssColor(c,intensity,mat.emissive,(mat.emissiveIntensity||0)*.25,lc),alpha=mat.transparent?mat.opacity:1;
-        const wa=world[ia],wb=world[ib],wc=world[ic],floor=Math.max(wa.y,wb.y,wc.y)<=.22;
+        const wa=world[ia],wb=world[ib],wc=world[ic],floor=!o.userData.aboveFloor&&Math.max(wa.y,wb.y,wc.y)<=.22;
         // Flat terrain and slabs must be painted below furniture regardless of their enormous triangles' centroid.
         const push=(a,b,c,pa,pb,pc,depth=0)=>{
           if(!pa||!pb||!pc)return;
@@ -54,7 +58,11 @@ export function createSoftwareRenderer(T) {
           }
           faces.push({A:pa,B:pb,C:pc,z:(pa.z+pb.z+pc.z)/3,c:color,alpha,floor,y:(a.y+b.y+c.y)/3})
         };
-        push(wa,wb,wc,A,B,C);
+        if(A&&B&&C){push(wa,wb,wc,A,B,C)}
+        else{
+          const poly=clipNear([wa,wb,wc]);
+          for(let k=1;k+1<poly.length;k++)push(poly[0],poly[k],poly[k+1],projected(poly[0],camera),projected(poly[k],camera),projected(poly[k+1],camera));
+        }
       }
     });
     faces.sort((a,b)=>a.floor!==b.floor?(a.floor?-1:1):a.floor?(a.y-b.y||b.z-a.z):b.z-a.z);
