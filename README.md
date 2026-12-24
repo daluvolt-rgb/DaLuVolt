@@ -19,7 +19,7 @@ W Settings → Pages → Build and deployment: Deploy from a branch, main, / (ro
 ## Struktura
 
 - index.html — sekcje, menu, teksty, formularz i demo. css/style.css — wygląd. js/main.js — interakcje.
-- js/config.js — pakiety, realizacje, nazwy filmów. Demo i Exclusive są wyróżnione.
+- js/config.js — pakiety, realizacje, nazwy filmów. Trzy produkty to Essential, Comfort (wyróżniony złotą ramką) i Exclusive; oddzielny kafelek Demo pozostaje dostępny.
 - images/dom.webp — okładka filmu i tło sekcji wprowadzającej; images/demo.webp — kafelek demo; images/advanced.webp — również symulacja salonu. Zdjęcia domów są ilustracyjne. images/logo.webp — oryginalny znak firmy; images/logo-opis.webp — opis symboliki.
 - Filmy włóż do videos i wpisz w konfiguracji nazwę, np. intro: "intro.mp4". Pole process to film o pracy zespołu. Pole movie dotyczy danego produktu. Używaj wersji skompresowanych do internetu.
 - W projects dopisz prawdziwe realizacje zgodnie z przykładem. Sekcja i link w menu pojawią się automatycznie.

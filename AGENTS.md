@@ -41,7 +41,7 @@ Ten plik jest wspólną instrukcją dla ludzi i asystentów AI pracujących nad 
 - Film główny: videos/daluvolt-intro.mp4. Automatyczny start bez dźwięku (z uwzględnieniem preferencji ograniczenia animacji), pętla, pauza, włączenie/wyłączenie dźwięku oraz pełny ekran, gdy przeglądarka go obsługuje.
 - Zachowuj pełny panoramiczny kadr filmu, szczególnie na telefonie; nie przycinaj boków i nie przykrywaj filmu tekstem. Czarne pasy poza kadrem są celowe. Na telefonie sterowanie pozostaje pod filmem. Używaj skompresowanych multimediów.
 - Demo ma działać zarówno z przycisku głównego, menu, jak i kafelka. Obecnie to symulator salonu (światło, rolety i sceny Dzień / Wieczór / Kino), a nie dostęp do prawdziwego domu.
-- Zachowaj ofertę Demo, Exclusive, Essential, Comfort, Advanced oraz porównanie pakietów, jeśli zadanie nie dotyczy ich zmiany. Demo i Exclusive są wyróżnione. Konfiguracja oferty i filmów: js/config.js.
+- Zachowaj trzy produkty w kolejności Essential, Comfort i Exclusive oraz porównanie pakietów, jeśli zadanie nie dotyczy ich zmiany. Comfort jest wyróżniony złotą ramką jako rekomendowany, Exclusive łączy dawny zakres Advanced i Exclusive. Demo pozostaje oddzielnym kafelkiem, nie jest produktem. Konfiguracja oferty i filmów: js/config.js.
 - Sekcja realizacji i pozycja menu pojawiają się, gdy dodano projekty. Nie wymyślaj prawdziwych realizacji, cen, referencji ani obietnic firmowych. Zdjęcia ilustracyjne nie są dowodem wykonania projektu.
 - Technologie komunikowane na stronie: WAGO, KNX, Shelly i Home Assistant. Dodatkowe konkretne deklaracje uzgodnij z właścicielami.
 

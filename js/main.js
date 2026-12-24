@@ -79,8 +79,10 @@ function add(parent,tag,text){
   return el;
 }
 const demoTile={name:'Demo',image:'demo.webp',lead:'Sprawdź, jak światło i rolety zmieniają nastrój w salonie.'};
-for(const item of [demoTile,...site.products]){
+for(const item of [...site.products,demoTile]){
   const card=add($('.grid'),'article','');
+  card.className=item===demoTile?'demo-card':'product-card';
+  if(item.recommended) card.classList.add('recommended');
   const tile=add(card,'button','');
   tile.className='tile';
   const picture=add(tile,'img','');
@@ -88,6 +90,7 @@ for(const item of [demoTile,...site.products]){
   picture.loading='lazy';
   picture.src='images/'+item.image;
   add(tile,'strong',item.name);
+  if(item.recommended) add(tile,'em','Rekomendowany').className='recommendation';
   add(tile,'i','↗').setAttribute('aria-hidden','true');
   add(card,'p',item.lead);
   if(item.movie&&!reduced){
@@ -113,10 +116,14 @@ for(const item of [demoTile,...site.products]){
 modal.onclose=()=>body.replaceChildren();
 $('#compare').onclick=()=>{
   show('Porównaj rozwiązania');
-  for(const p of [...site.products.slice(1),site.products[0]]){
-    add(body,'h3',p.name);
-    add(body,'p',p.lead);
+  for(const p of site.products){
+    const group=add(body,'section','');
+    group.className='comparison-item';
+    if(p.recommended) group.classList.add('recommended');
+    add(group,'h3',p.name+(p.recommended?' — rekomendowany':''));
+    add(group,'p',p.lead);
   }
+  add(body,'p','Zakres każdego wariantu dopasowujemy indywidualnie do Twojego domu i potrzeb.').className='comparison-note';
 };
 for(const p of site.projects){
   $('#realizacje').hidden=$('a[href="#realizacje"]').hidden=false;

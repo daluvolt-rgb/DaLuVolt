@@ -30,7 +30,7 @@ h1{font-size:clamp(52px,6.6vw,120px);margin:24px 0 36px}
 h2{font-size:clamp(36px,4.6vw,92px);margin-bottom:4vw}
 .grid,.projects{display:grid;grid-template-columns:repeat(6,1fr);gap:44px 1.6vw}
 article{grid-column:span 2}
-.grid article:nth-child(-n+2){grid-column:span 3}
+
 .tile{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1.32;overflow:hidden;border-radius:22px}
 .tile:after{background:linear-gradient(#000a,transparent 45%,#0002)}
 .tile img,.tile video{transition:transform 1s}
@@ -169,4 +169,23 @@ header>a:first-child{width:36vw}
       linear-gradient(90deg,rgba(5,5,5,.76) 0%,rgba(5,5,5,.52) 66%,rgba(5,5,5,.36) 100%),
       #080809 url(../images/dom.webp) 63% center/cover no-repeat;
   }
+}
+
+/* v0.3.5 — trzy równorzędne karty produktów, wyróżniony Comfort i osobne demo */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.grid article{grid-column:auto;min-width:0}
+.grid .recommended .tile{outline:2px solid var(--gold);outline-offset:-2px}
+.tile .recommendation{position:absolute;left:16px;bottom:20px;max-width:calc(100% - 86px);background:#100e08e8;color:var(--gold);padding:7px 10px;border:1px solid var(--gold);border-radius:8px;font-size:clamp(11px,1vw,14px);font-style:normal;line-height:1.2}
+.grid .demo-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:center;padding-top:24px;border-top:1px solid #ffffff26}
+.demo-card .tile{aspect-ratio:2.1}
+.demo-card p{max-width:520px}
+.grid .tile:focus-visible{outline:3px solid white;outline-offset:3px}
+.comparison-item{padding:14px 16px;margin:0 0 12px;border:1px solid #ffffff32;border-radius:12px}
+.comparison-item.recommended{border-color:var(--gold)}
+.comparison-item.recommended h3{color:var(--gold)}
+.comparison-item p{margin:8px 0 0;font-size:16px}
+.comparison-note{font-size:15px}
+@media(max-width:850px){
+  .grid .demo-card{display:block;padding-top:24px}
+  .demo-card .tile{aspect-ratio:1.65}
 }

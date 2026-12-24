@@ -1,5 +1,10 @@
 # Historia wersji
 
+## v0.3.5 — 2026-12-24
+- Uproszczono ofertę do trzech produktów: Essential, Comfort i Exclusive (połączono Advanced i Exclusive).
+- Wyróżniono Comfort jako rekomendowany złotą ramką; dostosowano opisy, porównanie i układ kart, zachowując oddzielny kafelek Demo.
+- Zaktualizowano zasady projektu i README. Film, demo, formularz i istniejące zdjęcia bez zmian.
+
 ## v0.3.4 — 2026-12-23
 - Dodano wspólne instrukcje dla asystentów AI i współpracowników (AGENTS.md) oraz odsyłacze dla innych narzędzi.
 - Zaktualizowano README, w tym opis wersjonowania i formularza Web3Forms.
