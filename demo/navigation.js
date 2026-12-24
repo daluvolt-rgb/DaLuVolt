@@ -3,6 +3,15 @@ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,n)=
 const length=a=>Math.hypot(...a),clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const unit=a=>mul(a,1/(length(a)||1));
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+// Aerial chase shot: the mower is ahead of the optical centre, so its freshly
+// cut track has room in the foreground. Heading is the model's Y rotation.
+export function mowerDronePose(x,z,heading){
+ const fx=Math.sin(heading),fz=Math.cos(heading),rx=fz,rz=-fx;
+ return {
+   position:[x-fx*3.2+rx*.38,3.8,z-fz*3.2+rz*.38],
+   target:[x-fx*.82,.06,z-fz*.82]
+ };
+}
 export function transformView({position,target,fov,width,height},gesture){
  const offset=sub(position,target),distance=length(offset)||1;
  const direction=unit(offset),right=unit(cross([0,1,0],direction)),up=unit(cross(direction,right));

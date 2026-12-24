@@ -1,11 +1,17 @@
-import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.11';
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.12';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null, sceneRun=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const status=t=>$('#scene-status').textContent=t;
 const deviceName=d=>state.room==='home'&&d.room!=='home'?ROOMS.find(r=>r.id===d.room).name+' · '+d.name:d.name;
 const valueLabel=(d,v)=>d.kind==='climate'?v.toFixed(1)+' °C nastawa':d.kind==='switch'?(v?'Włączone':'Wyłączone'):d.kind==='cover'?v+'% otwarcia':v?v+'% jasności':'Wyłączone';
-function selectRoom(id){if(!ROOMS.some(r=>r.id===id))return;cancelScene(true);state.room=id;render();$('.device-scroll').scrollTop=0;model?.focus(id==='tech'?'home':id)}
+function selectRoom(id,detail='room'){
+ if(!ROOMS.some(r=>r.id===id)||detail==='mower'&&state.tier<2)return;
+ cancelScene(true);
+ if(state.room!==id||detail!=='mower'){state.room=id;render();$('.device-scroll').scrollTop=0}
+ model?.focus(id==='tech'?'home':id,false,detail);
+ if(detail==='mower')status('Robot koszący · widok z drona');
+}
 function announceDevice(d,v){status(d.name+' · '+valueLabel(d,v))}
 function change(id,v,source='native'){
  const d=BY_ID[id];if(!d)return;cancelScene();
@@ -145,11 +151,11 @@ function render(){
 $$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTier(state,Number(b.dataset.package));status('Pakiet '+PACKAGES[state.tier]);render();if(state.room==='garden'&&state.tier<2)model?.focus('garden');syncHA()}));
 $$('[data-time]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render();syncHA()}));
 $('#panel-mode').onclick=()=>{haReady=!haReady;render()};
-$('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>{cancelScene(true);model?.focus('garden',false,'mower');status('Robot koszący · zbliżenie')};$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
+$('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>selectRoom('garden','mower');$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
 render();
 // Official open-source Home Assistant frontend cards, with a local mock provider.
 // If the external module cannot load, the independent DaLuVolt controls remain usable.
 const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
 script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
 script.onerror=()=>{haReady=false;render()};document.head.append(script);
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.11');model=createVilla($('#viewport'),id=>selectRoom(id),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.12');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.11';
-import {energyState} from './state.js?v=0.4.11';
-import {transformView,installNavigation} from './navigation.js?v=0.4.11';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.11';
+import {createSoftwareRenderer} from './software.js?v=0.4.12';
+import {energyState} from './state.js?v=0.4.12';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.12';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.12';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -336,7 +336,11 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    'bedroom:blind':{center:[-4,1.45,2.5],camera:[2.0,4.6,5.2]},
    'garage:gate':{center:[-9.98,1.3,-3.5],camera:[-16,4.7,0.2]}
  };
- function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}manualView=false;const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
+ function frameMower(){
+   const pose=mowerDronePose(mower.position.x,mower.position.z,mower.rotation.y);
+   desiredPos.fromArray(pose.position);target.fromArray(pose.target);
+ }
+ function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower)frameMower();manualView=false;const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
   // Keep the controlled window and door visible in the cutaway, using the full window frame only.
   for(const [k,b] of Object.entries(blinds))b.shade.parent.visible=true;
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
@@ -383,6 +387,19 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    const r=surface.getBoundingClientRect();
    ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
    camera.updateMatrixWorld(true);ray.setFromCamera(ndc,camera);
+   // Recognise a direct tap on the mower in either exterior view. The extra
+   // screen-space hit radius makes the small robot tappable on a phone.
+   if(state?.tier===2&&(mode==='garden'||mode==='home')){
+     mower.updateWorldMatrix(true,true);
+     const centre=mower.position.clone().add(V(0,.18,0)).project(camera);
+     const nearTap=centre.z>=-1&&centre.z<=1&&Math.hypot((ndc.x-centre.x)*r.width/2,(ndc.y-centre.y)*r.height/2)<=15;
+     const robotHit=ray.intersectObject(mower,true)[0];
+     if(robotHit||nearTap){
+       const obstacle=ray.intersectObjects([roofs,external],true)[0];
+       const distance=robotHit?.distance??camera.position.distanceTo(mower.position);
+       if(!obstacle||obstacle.distance>=distance-.1){selectRoom('garden','mower');return}
+     }
+   }
    const hit=ray.intersectObjects(roomMeshes)[0];if(hit)selectRoom(hit.object.userData.room);
  }});
  host.classList.add('model-interactive');
@@ -390,8 +407,6 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  let prev=performance.now(),clock=0;
  function frame(now){
    const elapsed=Math.max(0,(now-prev)/1000),dt=Math.min(.05,elapsed);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-Math.min(.5,elapsed)*3.3);
-   if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}
-   camera.position.lerp(desiredPos,smooth);look.lerp(target,smooth);camera.lookAt(look);
    if(state){
      animateLights(state,smooth);
      for(const [id,b] of Object.entries(blinds)){const h=Math.max(.035,b.full*(1-state.values[id]/100));b.shade.scale.y=lerp(b.shade.scale.y,h,smooth);b.shade.position.y=b.base-b.shade.scale.y/2}
@@ -419,6 +434,8 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
 
      
    }
+   if(followMower)frameMower();
+   camera.position.lerp(desiredPos,smooth);look.lerp(target,smooth);camera.lookAt(look);
    renderer.render(scene,camera);requestAnimationFrame(frame)
  }
  requestAnimationFrame(frame);return {software:!!renderer.isSoftware,focus(id,instant,detail){focus(id,instant,detail);if(state)update(state)},update};

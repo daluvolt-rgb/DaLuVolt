@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.12 — 2026-12-24
+- Kliknięcie kosiarki w modelu lub przycisku Robot 3D uruchamia płynny widok z drona za robotem; kamera podąża za kierunkiem jazdy i pokazuje ślady koszenia. Gesty i wybór pomieszczenia nadal przywracają sterowanie ręczne lub zwykły kadr.
+
 ## v0.4.11 — 2026-12-24
 - Robot stopniowo pozostawia ślady koszenia w dwóch naturalnych odcieniach zieleni, wyłącznie na przejechanych rzędach. Wstrzymanie i wznowienie nie kasują skoszonego trawnika; reset przywraca pierwotny wygląd. Uporządkowano dojazd, nawroty i powrót do stacji.
 
