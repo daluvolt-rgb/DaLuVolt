@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.6)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.7)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -18,6 +18,8 @@ Na telefonie model i sceny są widoczne nad panelem; przewijana jest tylko lista
 TV w salonie odtwarza istniejący film firmowy bez dźwięku tylko podczas oglądania salonu; ekran wykorzystuje teksturę wideo/Canvas2D. Klimatyzacja ma falujące strumienie powietrza i kartę HA z chłodzeniem oraz nastawą temperatury 16–30°C; CWU i ładowanie mają animowane strumienie i znaczniki. Samochód to własny stylizowany elektryczny GT, nie licencjonowany model konkretnej marki. Pasek energii pokazuje PV, zużycie i sieć; w widoku Energia także animowane trasy 3D oraz rozbicie obciążeń. Moce są ilustracyjne, nie pochodzą z liczników. Cały dom prezentuje tylko funkcje zewnętrzne, energia zachowuje ogrzewanie i ładowanie; ładowanie można też włączyć w garażu. Deszcz i ekspres usunięto.
 
 Sceny to animowane sekwencje zbliżeń: przed każdą zmianą kamera ustawia kadr, potem animuje urządzenie, synchronizuje panel i przechodzi dalej. Zbliżenia TV, klimatyzacji, rolet i bramy mają własne kadry. Wyświetlany jest aktualny etap, a przycisk stop lub ponowne kliknięcie aktywnej sceny przerywa pokaz (pozostawia już wykonane zmiany). Urządzenia niedostępne w pakiecie oraz już ustawione prawidłowo są pomijane. Preferencja ograniczonej animacji skraca etapy. Kino kończy w salonie, pozostałe sceny na posesji.
+
+Robot koszący ma własny proceduralny model inspirowany stylistyką Navimow H, bez firmowych logotypów i zewnętrznych modeli. W widoku Ogrodu w Exclusive przycisk Robot 3D zbliża kamerę i śledzi jego ruch. Powrót do zwykłego kadru następuje po ponownym wybraniu Ogrodu lub Całego domu.
 
 ## Kontrola jakości
 

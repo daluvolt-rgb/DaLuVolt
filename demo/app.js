@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.6';
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.7';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null, sceneRun=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -130,7 +130,7 @@ function refreshValues(){
 function render(){
  $$('[data-package]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.package)===state.tier)));
  $$('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===state.time)));
- const room=ROOMS.find(r=>r.id===state.room);$('#view-name').textContent=['home','tech'].includes(state.room)?'Cała posesja':room.name;$('#view-time').textContent=TIMES[state.time];$('#room-heading').textContent=room.name;
+ const room=ROOMS.find(r=>r.id===state.room);$('#mower-view').hidden=state.room!=='garden'||state.tier<2;$('#view-name').textContent=['home','tech'].includes(state.room)?'Cała posesja':room.name;$('#view-time').textContent=TIMES[state.time];$('#room-heading').textContent=room.name;
  $('#rooms').replaceChildren();for(const r of ROOMS){const b=el('button','',r.icon+' '+r.name);b.setAttribute('aria-pressed',String(r.id===state.room));b.addEventListener('click',()=>{selectRoom(r.id)});$('#rooms').append(b)}
  $('#scenes').replaceChildren();for(const s of SCENES){const b=el('button');b.dataset.scene=s.id;b.setAttribute('aria-pressed',String(state.scene===s.id));b.disabled=(s.tier??0)>state.tier;b.append(el('span','',s.icon),document.createTextNode(s.name+(b.disabled?' 🔒':'')));b.addEventListener('click',()=>scene(s.id));$('#scenes').append(b)}
  const all=roomDevices(state),available=all.filter(d=>d.tier<=state.tier),locked=all.filter(d=>d.tier>state.tier);
@@ -142,14 +142,14 @@ function render(){
  $('#locked').replaceChildren();if(locked.length){$('#locked').append(el('p','locked-title','Dostępne w wyższym pakiecie'));for(const d of locked){const b=el('div','locked-device');b.append(el('span','','🔒 '+d.name),el('small','',PACKAGES[d.tier]));$('#locked').append(b)}}
  renderEnergy();model?.update(state);
 }
-$$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTier(state,Number(b.dataset.package));status('Pakiet '+PACKAGES[state.tier]);render();syncHA()}));
+$$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTier(state,Number(b.dataset.package));status('Pakiet '+PACKAGES[state.tier]);render();if(state.room==='garden'&&state.tier<2)model?.focus('garden');syncHA()}));
 $$('[data-time]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render();syncHA()}));
 $('#panel-mode').onclick=()=>{haReady=!haReady;render()};
-$('#whole').onclick=()=>selectRoom('home');$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
+$('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>{cancelScene(true);model?.focus('garden',false,'mower');status('Robot koszący · zbliżenie')};$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
 render();
 // Official open-source Home Assistant frontend cards, with a local mock provider.
 // If the external module cannot load, the independent DaLuVolt controls remain usable.
 const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
 script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
 script.onerror=()=>{haReady=false;render()};document.head.append(script);
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.6');model=createVilla($('#viewport'),id=>selectRoom(id));model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.7');model=createVilla($('#viewport'),id=>selectRoom(id));model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

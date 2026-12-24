@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.6';
-import {energyState} from './state.js?v=0.4.6';
+import {createSoftwareRenderer} from './software.js?v=0.4.7';
+import {energyState} from './state.js?v=0.4.7';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -216,9 +216,56 @@ export function createVilla(host,selectRoom){
    const p=new T.PointLight('#ffbb73',0,4,2);p.position.set(x,.5,z);scene.add(p);const m=material('#292b28',.6,{emissive:'#ffbc73',emissiveIntensity:0});box(x,.18,z,.19,.26,.18,m);gardenSpots.push([p,m])
  }
  const pathSpots=[];for(let i=0;i<5;i++){const x=10.4,z=1+i*1.4;const m=material('#33352e',.7,{emissive:'#ffcf88',emissiveIntensity:0});box(x,.27,z,.12,.5,.12,trim);box(x,.51,z,.14,.09,.14,m);pathSpots.push(m)}
- // Mower and sprinkler particles (all in the same model).
- const dock=group();dock.position.set(13,0,10);box(0,.17,0,.9,.28,.85,charcoal,dock);box(0,.34,-.26,.9,.15,.22,metal,dock);
- const mower=group();box(0,.18,0,.70,.27,.54,charcoal,mower);box(0,.34,0,.56,.11,.40,material('#c7ad50'),mower);for(const x of [-.32,.32])box(x,.12,0,.13,.25,.43,black,mower);
+ // Original Navimow H-series-inspired mower, with rounded injection-moulded shells.
+ // Keep it lightweight enough for the Canvas2D fallback; no downloaded model or brand assets.
+ const dock=group();dock.position.set(13,0,10);
+ const mower=group(),mowerWheels=[];
+ const mowerShell=material('#555d64',.38),mowerOrange=material('#ff671d',.42),mowerRubber=material('#171b20',.88),mowerCap=material('#252c34',.38),mowerSensor=material('#07141e',.19,{metalness:.18});
+ const mowerLED=material('#4cc8ff',.4,{emissive:'#4cc8ff',emissiveIntensity:.7});
+ function roundedShell(parent,mat,rings){
+   const n=24,vertices=[],indices=[];
+   for(const [y,rx,rz,offset] of rings)for(let i=0;i<n;i++){
+     const a=i*2*Math.PI/n,c=Math.cos(a),q=Math.sin(a);
+     // A superellipse gives rounded corners without a box-like silhouette.
+     vertices.push(rx*Math.sign(c)*Math.pow(Math.abs(c),.52),y,offset+rz*Math.sign(q)*Math.pow(Math.abs(q),.52));
+   }
+   for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=(j+1)*n+i,d=(j+1)*n+(i+1)%n;indices.push(a,c,b,b,c,d)}
+   const top=(rings.length-1)*n;
+   for(let i=1;i<n-1;i++){indices.push(0,i,i+1);indices.push(top,top+i+1,top+i)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();
+   const mesh=new T.Mesh(g,mat);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ }
+ // Dock is a low ramp, not a solid block intersecting the mower.
+ roundedShell(dock,mowerCap,[[.008,.34,.45,0],[.025,.34,.45,0],[.038,.30,.42,0]]);
+ box(0,.15,-.43,.56,.27,.11,mowerCap,dock);
+ box(0,.30,-.43,.50,.045,.13,mowerShell,dock);
+ box(0,.23,-.365,.14,.032,.018,mowerLED,dock,false);
+ // Two-tone body, lower bumper, protective cover and a front-facing camera.
+ roundedShell(mower,mowerRubber,[[.052,.23,.31,0],[.078,.255,.35,0],[.128,.255,.35,0],[.144,.235,.325,0]]);
+ roundedShell(mower,mowerOrange,[[.104,.242,.337,.003],[.131,.267,.361,.003],[.173,.267,.361,.003],[.19,.244,.335,.003]]);
+ roundedShell(mower,mowerShell,[[.171,.244,.333,-.005],[.208,.249,.331,-.008],[.255,.228,.296,-.025],[.283,.19,.25,-.052]]);
+ roundedShell(mower,mowerCap,[[.27,.14,.17,-.08],[.294,.145,.164,-.078],[.313,.12,.143,-.078]]);
+ // Status ring, antenna puck, red stop key and optical module.
+ cyl(0,.319,-.13,.061,.018,mowerLED,mower,20);
+ cyl(0,.335,-.13,.052,.025,mowerCap,mower,20);
+ box(.075,.318,-.004,.073,.018,.052,material('#e94735',.45),mower,false);
+ roundedShell(mower,mowerCap,[[.223,.092,.057,.27],[.282,.088,.054,.27],[.293,.070,.047,.27]]);
+ box(0,.254,.323,.126,.05,.023,mowerSensor,mower,false);
+ const cameraLens=cyl(0,.254,.338,.020,.017,material('#2f5970',.18,{metalness:.3}),mower,14);cameraLens.rotation.x=Math.PI/2;
+ for(const x of [-.155,.155])box(x,.155,.352,.075,.028,.018,mowerCap,mower,false);
+ // Deep-tread rear drive wheels with orange sidewalls and recessed hubs.
+ for(const side of [-1,1]){
+   const wheel=group(mower);wheel.position.set(side*.24,.104,-.158);mowerWheels.push(wheel);
+   const tyre=cyl(0,0,0,.104,.079,mowerRubber,wheel,20);tyre.rotation.z=Math.PI/2;
+   const rim=cyl(side*.043,0,0,.080,.012,mowerOrange,wheel,20);rim.rotation.z=Math.PI/2;
+   const hub=cyl(side*.052,0,0,.046,.013,mowerCap,wheel,14);hub.rotation.z=Math.PI/2;
+   for(let i=0;i<12;i++){
+     const a=i*Math.PI/6,tread=box(0,Math.cos(a)*.101,Math.sin(a)*.101,.082,.021,.032,mowerRubber,wheel,false);tread.rotation.x=a;
+   }
+   const castor=cyl(side*.142,.052,.224,.051,.035,mowerRubber,mower,12);castor.rotation.z=Math.PI/2;
+ }
+ mower.scale.setScalar(1.09);
+ mower.position.set(13,0,10);
  // Easily visible, world-anchored effects and labels, shared by GPU and CPU rendering.
  function marker(text,x,y,z,color,scale=3.0){
    const can=document.createElement('canvas');can.width=512;can.height=96;const c=can.getContext('2d');
@@ -257,7 +304,7 @@ export function createVilla(host,selectRoom){
  }
  // Name markers shown in the cutaway.
  for(const [id,x,z] of floors){const name={garage:'GARAŻ',kitchen:'KUCHNIA',living:'SALON',bedroom:'SYPIALNIA',bath:'ŁAZIENKA'}[id];const can=document.createElement('canvas');can.width=256;can.height=64;const ctx=can.getContext('2d');ctx.fillStyle='#192127';ctx.globalAlpha=.92;ctx.fillRect(0,0,256,64);ctx.globalAlpha=1;ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7f3e8';ctx.fillText(name,128,32);const spr=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(can),depthTest:false,transparent:true}));spr.position.set(x,1.35,z);spr.scale.set(2.5,.63,1);scene.add(spr);labels.push(spr)}
- let state=null,mode='home',angle=Math.atan2(23,24),target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let state=null,mode='home',followMower=false,angle=Math.atan2(23,24),target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  camera.position.copy(desiredPos);camera.lookAt(look);
  const closeups={
    'living:tv':{center:[6,1.55,-6.25],camera:[7.2,3.8,-1.7]},
@@ -267,7 +314,7 @@ export function createVilla(host,selectRoom){
    'bedroom:blind':{center:[-4,1.45,2.5],camera:[2.0,4.6,5.2]},
    'garage:gate':{center:[-9.98,1.3,-3.5],camera:[-16,4.7,0.2]}
  };
- function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(mode==='home'){angle=Math.atan2(23,24)}const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
+ function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}if(mode==='home'){angle=Math.atan2(23,24)}const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
   // Keep the controlled window and door visible in the cutaway, using the full window frame only.
   for(const [k,b] of Object.entries(blinds))b.shade.parent.visible=true;
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
@@ -308,13 +355,14 @@ export function createVilla(host,selectRoom){
  let prev=performance.now(),clock=0,mow=0,mowPos=V(13,.0,10);
  function frame(now){
    const elapsed=Math.max(0,(now-prev)/1000),dt=Math.min(.05,elapsed);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-Math.min(.5,elapsed)*3.3);
+   if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}
    camera.position.lerp(desiredPos,smooth);look.lerp(target,smooth);camera.lookAt(look);
    if(state){
      animateLights(state,smooth);
      for(const [id,b] of Object.entries(blinds)){const h=Math.max(.035,b.full*(1-state.values[id]/100));b.shade.scale.y=lerp(b.shade.scale.y,h,smooth);b.shade.position.y=b.base-b.shade.scale.y/2}
      const gateHeight=Math.max(.035,1-state.values['cover.garage']/100);
      doors.garage.scale.y=lerp(doors.garage.scale.y,gateHeight,smooth);doors.garage.position.y=2.61-1.30*doors.garage.scale.y;
-     const mowing=!!state.values['switch.mower'];if(mowing&&!reduced){mow+=dt*.15;const lane=Math.floor(mow)%8,progress=mow%1;const x=lane%2?12-progress*18:-6+progress*18,z=8.4+lane*.64;mowPos.lerp(V(x,0,z),.12);mower.rotation.y=lane%2?-Math.PI/2:Math.PI/2}else{mowPos.lerp(V(13,0,10),smooth);mower.rotation.y=0}mower.position.copy(mowPos);
+     const oldX=mowPos.x,oldZ=mowPos.z;const mowing=!!state.values['switch.mower'];if(mowing&&!reduced){mow+=dt*.15;const lane=Math.floor(mow)%8,progress=mow%1;const x=lane%2?12-progress*18:-6+progress*18,z=8.4+lane*.64;mowPos.lerp(V(x,0,z),.12);mower.rotation.y=lane%2?-Math.PI/2:Math.PI/2}else{mowPos.lerp(V(13,0,10),smooth);mower.rotation.y=0}mower.position.copy(mowPos);const wheelTravel=Math.hypot(mowPos.x-oldX,mowPos.z-oldZ);for(const w of mowerWheels)w.rotation.x+=wheelTravel/.113; mowerLED.emissiveIntensity=mowing?1.8:.65;
      const phase=reduced?0:clock;
      if(tvFace.visible&&tv.currentTime!==lastTvFrame){paintTV();lastTvFrame=tv.currentTime}
      if(acMarker.visible)airWaves.forEach(({line,pos},i)=>{

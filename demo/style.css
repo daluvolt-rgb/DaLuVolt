@@ -65,3 +65,6 @@
 #scene-stop{pointer-events:auto;background:#292d33;color:#fff;border:1px solid #ffffff38;border-radius:6px;padding:4px 7px;font-size:12px;line-height:1;flex:none}
 #scene-stop[hidden]{display:none}
 @media(max-width:850px){#scene-stop{padding:5px;font-size:11px}.live-status:has(#scene-stop:not([hidden])){max-width:60%}}
+
+#mower-view[hidden]{display:none}
+#mower-view{margin-left:auto;white-space:nowrap}

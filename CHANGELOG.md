@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.7 — 2026-12-24
+- Ulepszono własny model robota koszącego inspirowany Segway Navimow H: zaokrąglona szaro-pomarańczowa obudowa, koła z bieżnikiem, kamera, dioda stanu, stacja dokująca i obrót kół podczas jazdy.
+- W ogrodzie w pakiecie Exclusive dodano przycisk Robot 3D, który pozwala obserwować z bliska pracę robota. Zachowano logikę koszenia i podlewania.
+
 ## v0.4.6 — 2026-12-24
 - Sceny odtwarzają kolejno ujęcia kamery i rzeczywiste zmiany stanu symulacji: osobne zbliżenia TV, klimatyzacji, rolet i bramy, gaszenie lub zapalanie świateł w pokojach oraz ogród.
 - Pokaz pomija niezmieniane urządzenia i funkcje spoza pakietu, synchronizuje HA na każdym etapie, wyświetla postęp i pozwala przerwać sekwencję. Idę spać i Wychodzę kończą widokiem posesji, Kino pozostaje w salonie.
