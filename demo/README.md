@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.10)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.11)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -22,6 +22,8 @@ Sceny to animowane sekwencje zbliżeń: przed każdą zmianą kamera ustawia kad
 Robot koszący ma własny proceduralny model inspirowany stylistyką Navimow H, bez firmowych logotypów i zewnętrznych modeli. W widoku Ogrodu w Exclusive przycisk Robot 3D zbliża kamerę i śledzi jego ruch. Powrót do zwykłego kadru następuje po ponownym wybraniu Ogrodu lub Całego domu.
 
 Nawigacja modelu: jeden palec obraca kamerę, dwa palce przesuwają kadr lub zmieniają zbliżenie (w kierunku punktu między palcami). Na komputerze lewy przycisk obraca, prawy/środkowy lub Shift z przeciąganiem przesuwa, rolka przybliża i oddala. Klawiatura: strzałki przesuwają, Shift ze strzałkami obraca, + i − zmieniają zoom. Gesty przejmują kamerę i przerywają automatyczne ujęcie lub śledzenie kosiarki. Przyciski pomieszczeń i Cały dom przywracają stałe kadry. Panel urządzeń nadal można przewijać.
+
+Koszenie (v0.4.11): robot przejeżdża równoległymi rzędami; trawnik zmienia odcień stopniowo tylko za poruszającą się kosiarką. Kierunek kolejnych przejazdów daje delikatne naprzemienne pasy. Dojazd, przerwa, podlewanie i powrót do stacji nie powiększają skoszonej powierzchni. Ślady pozostają do resetu demo; po wznowieniu robot wraca do miejsca przerwania. Efekt jest wizualny, bez symulacji pojedynczych źdźbeł, wspólny dla obu rendererów. Logika: mowing.js.
 
 ## Kontrola jakości
 

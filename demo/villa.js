@@ -1,7 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.10';
-import {energyState} from './state.js?v=0.4.10';
-import {transformView,installNavigation} from './navigation.js?v=0.4.10';
+import {createSoftwareRenderer} from './software.js?v=0.4.11';
+import {energyState} from './state.js?v=0.4.11';
+import {transformView,installNavigation} from './navigation.js?v=0.4.11';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.11';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -267,7 +268,26 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  }
  mower.traverse(o=>{if(o.isMesh)o.userData.aboveFloor=true});
  mower.scale.setScalar(1.09);
- mower.position.set(13,0,10);
+ mower.position.set(DOCK.x,0,DOCK.z);
+ // Directional colour variation in freshly cut grass, just above the ground.
+ // Each row grows behind the blade; no coplanar faces or dynamic geometry.
+ const stripeGeo=new T.PlaneGeometry(1,1);
+ const cutMaterials=[material('#647a4d'),material('#596f45')];
+ const cutStripes=ROWS.map((row,i)=>{
+   const mesh=new T.Mesh(stripeGeo,cutMaterials[i%2]);mesh.rotation.x=-Math.PI/2;
+   mesh.position.set(row.from,-.052,row.z);mesh.receiveShadow=true;mesh.visible=false;
+   scene.add(mesh);return mesh;
+ });
+ let mowingState=createMowing();
+ function paintMownGrass(){
+   ROWS.forEach((row,i)=>{
+     const length=mowingState.cut[i],mesh=cutStripes[i];mesh.visible=length>.02;
+     if(mesh.visible){mesh.scale.set(length,ROW_WIDTH,1);mesh.position.x=row.from+Math.sign(row.to-row.from)*length/2}
+   });
+ }
+ function resetMowing(){
+   mowingState=createMowing();paintMownGrass();mower.position.set(DOCK.x,0,DOCK.z);mower.rotation.y=0;
+ }
  // Easily visible, world-anchored effects and labels, shared by GPU and CPU rendering.
  function marker(text,x,y,z,color,scale=3.0){
    const can=document.createElement('canvas');can.width=512;can.height=96;const c=can.getContext('2d');
@@ -328,7 +348,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    for(const m of pathSpots)m.emissiveIntensity=lerp(m.emissiveIntensity,s.values['light.garden_path']/100*3,k);
    waterMat.color.set('#247b95').lerp(new T.Color(s.colors['light.garden_pool']||'#70caff'),s.values['light.garden_pool']/100*.55);waterMat.emissive.set(s.colors['light.garden_pool']||'#70caff');waterMat.emissiveIntensity=lerp(waterMat.emissiveIntensity,s.values['light.garden_pool']/100*.24,k);
  }
- function update(s){state=s;power=energyState(s);
+ function update(s){if(state&&state!==s)resetMowing();state=s;power=energyState(s);
    const showTV=!!s.values['switch.tv']&&mode==='living';
    tvFace.visible=showTV;syncTV(showTV);screenMat.emissiveIntensity=showTV?.25:0;
    for(const [k,o] of Object.entries(signals))o.visible=!!s.values['switch.'+k];
@@ -367,7 +387,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  }});
  host.classList.add('model-interactive');
  const resize=()=>{const {width,height}=host.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width/height<1?55:width/height>2?47:42;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(host);resize();
- let prev=performance.now(),clock=0,mow=0,mowPos=V(13,.0,10);
+ let prev=performance.now(),clock=0;
  function frame(now){
    const elapsed=Math.max(0,(now-prev)/1000),dt=Math.min(.05,elapsed);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-Math.min(.5,elapsed)*3.3);
    if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}
@@ -377,7 +397,12 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
      for(const [id,b] of Object.entries(blinds)){const h=Math.max(.035,b.full*(1-state.values[id]/100));b.shade.scale.y=lerp(b.shade.scale.y,h,smooth);b.shade.position.y=b.base-b.shade.scale.y/2}
      const gateHeight=Math.max(.035,1-state.values['cover.garage']/100);
      doors.garage.scale.y=lerp(doors.garage.scale.y,gateHeight,smooth);doors.garage.position.y=2.61-1.30*doors.garage.scale.y;
-     const oldX=mowPos.x,oldZ=mowPos.z;const mowing=!!state.values['switch.mower'];if(mowing&&!reduced){mow+=dt*.15;const lane=Math.floor(mow)%8,progress=mow%1;const x=lane%2?12-progress*18:-6+progress*18,z=8.4+lane*.64;mowPos.lerp(V(x,0,z),.12);mower.rotation.y=lane%2?-Math.PI/2:Math.PI/2}else{mowPos.lerp(V(13,0,10),smooth);mower.rotation.y=0}mower.position.copy(mowPos);const wheelTravel=Math.hypot(mowPos.x-oldX,mowPos.z-oldZ);for(const w of mowerWheels)w.rotation.x+=wheelTravel/.113; mowerLED.emissiveIntensity=mowing?1.8:.65;
+     const mowing=!!state.values['switch.mower'],oldX=mowingState.x,oldZ=mowingState.z;
+     if(!reduced){advanceMowing(mowingState,mowing,dt);paintMownGrass()}
+     mower.position.set(mowingState.x,0,mowingState.z);mower.rotation.y=mowingState.heading;
+     const wheelTravel=Math.hypot(mowingState.x-oldX,mowingState.z-oldZ);
+     for(const w of mowerWheels)w.rotation.x+=wheelTravel/.113;
+     mowerLED.emissiveIntensity=mowing?1.8:.65;
      const phase=reduced?0:clock;
      if(tvFace.visible&&tv.currentTime!==lastTvFrame){paintTV();lastTvFrame=tv.currentTime}
      if(acMarker.visible)airWaves.forEach(({line,pos},i)=>{

@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.11 — 2026-12-24
+- Robot stopniowo pozostawia ślady koszenia w dwóch naturalnych odcieniach zieleni, wyłącznie na przejechanych rzędach. Wstrzymanie i wznowienie nie kasują skoszonego trawnika; reset przywraca pierwotny wygląd. Uporządkowano dojazd, nawroty i powrót do stacji.
+
 ## v0.4.10 — 2026-12-24
 - Doprecyzowano punkt przybliżenia na trawniku: zoom wokół kursora lub środka gestu uwzględnia perspektywę i przecięcie promienia z gruntem, zamiast zakładać płaszczyznę kadru.
 
