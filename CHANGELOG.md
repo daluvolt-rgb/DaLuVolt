@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.2 — 2026-12-24
+- Poprawiono kolejność rysowania gruntu, tarasu, basenu oraz dużych powierzchni w uproszczonym rendererze 3D.
+- Dostosowano kadrowanie widoku całej posesji.
+
 ## v0.4.1 — 2026-12-24
 - Dodano niezależny renderer programowy Canvas2D dla przeglądarek bez WebGL: ten sam przestrzenny model, sterowanie i animacje w uproszczonej jakości.
 - Dookreślono nazwy urządzeń na widoku całego domu. Zweryfikowano oryginalne osadzane karty Home Assistant.

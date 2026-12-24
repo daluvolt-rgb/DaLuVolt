@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.1';
+import {createSoftwareRenderer} from './software.js?v=0.4.2';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,180);
@@ -20,7 +20,7 @@ export function createVilla(host,selectRoom){
  const group=(parent=scene)=>{const a=new T.Group();parent.add(a);return a};
  const roofs=group(),external=group(),partitions=group(),inside=group(),furniture=group(),doors={},blinds={},lamps={},signals={},roomMeshes=[],labels=[];
  const specs={
-  home:{center:[0,0,0],camera:[23,19,24]},
+  home:{center:[0,0,1.5],camera:[26,23,28]},
   kitchen:{center:[-1,0,-3.3],camera:[4.8,8.2,5]},
   living:{center:[6,0,-3.4],camera:[12,8.3,5.4]},
   bedroom:{center:[-7,0,2.4],camera:[-.9,7.3,8.7]},
@@ -180,7 +180,7 @@ export function createVilla(host,selectRoom){
  }
  const pointer={x:0,y:0,drag:false,start:false},ray=new T.Raycaster(),ndc=new T.Vector2();
  renderer.domElement.addEventListener('pointerdown',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.drag=false;pointer.start=true;renderer.domElement.setPointerCapture?.(e.pointerId)});
- renderer.domElement.addEventListener('pointermove',e=>{if(!pointer.start||mode!=='home')return;const dx=e.clientX-pointer.x;if(Math.abs(dx)>3){pointer.drag=true;angle-=dx*.009;desiredPos.set(Math.sin(angle)*33,19,Math.cos(angle)*33);pointer.x=e.clientX}});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!pointer.start||mode!=='home')return;const dx=e.clientX-pointer.x;if(Math.abs(dx)>3){pointer.drag=true;angle-=dx*.009;desiredPos.set(Math.sin(angle)*38,23,Math.cos(angle)*38);pointer.x=e.clientX}});
  renderer.domElement.addEventListener('pointerup',e=>{if(pointer.start&&!pointer.drag){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(roomMeshes)[0];if(hit)selectRoom(hit.object.userData.room)}pointer.start=false});
  renderer.domElement.addEventListener('pointercancel',()=>pointer.start=false);
  const resize=()=>{const {width,height}=host.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width/height<1?55:42;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(host);resize();

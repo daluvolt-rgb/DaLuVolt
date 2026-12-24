@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.1';
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -92,4 +92,4 @@ render();
 const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
 script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
 script.onerror=()=>{haReady=false;render()};document.head.append(script);
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.1');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.2');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

@@ -30,10 +30,27 @@ export function createSoftwareRenderer(T) {
         if(normal.dot(v.subVectors(camera.position,center))<=0&&mat.side!==T.DoubleSide)continue;
         let intensity=.11+ambient*.22+Math.max(0,normal.dot(sunDir))*directional*.24;
         const lc=[0,0,0];for(const l of lights){const dist=l.p.distanceTo(center);if(dist>l.d)continue;const q=Math.min(.85,l.i/(14+dist*dist*4))*.45;lc[0]+=q*l.c.r;lc[1]+=q*l.c.g;lc[2]+=q*l.c.b}
-        const c=mat.color||new T.Color('#aaaaaa');faces.push({A,B,C,z:(A.z+B.z+C.z)/3,c:cssColor(c,intensity,mat.emissive,(mat.emissiveIntensity||0)*.25,lc),alpha:mat.transparent?mat.opacity:1});
+        const c=mat.color||new T.Color('#aaaaaa'),color=cssColor(c,intensity,mat.emissive,(mat.emissiveIntensity||0)*.25,lc),alpha=mat.transparent?mat.opacity:1;
+        const wa=world[ia],wb=world[ib],wc=world[ic],floor=Math.max(wa.y,wb.y,wc.y)<=.22;
+        // Flat terrain and slabs must be painted below furniture regardless of their enormous triangles' centroid.
+        const push=(a,b,c,pa,pb,pc,depth=0)=>{
+          if(!pa||!pb||!pc)return;
+          if(!floor&&depth<6){
+            const ab=a.distanceToSquared(b),bc=b.distanceToSquared(c),ca=c.distanceToSquared(a),long=Math.max(ab,bc,ca);
+            // Split broad architectural faces for correct ordering against windows, roof panels and furniture.
+            if(long>5.0){
+              if(long===ab){const mid=a.clone().lerp(b,.5),pm=projected(mid,camera);push(a,mid,c,pa,pm,pc,depth+1);push(mid,b,c,pm,pb,pc,depth+1)}
+              else if(long===bc){const mid=b.clone().lerp(c,.5),pm=projected(mid,camera);push(a,b,mid,pa,pb,pm,depth+1);push(a,mid,c,pa,pm,pc,depth+1)}
+              else {const mid=c.clone().lerp(a,.5),pm=projected(mid,camera);push(a,b,mid,pa,pb,pm,depth+1);push(mid,b,c,pm,pb,pc,depth+1)}
+              return
+            }
+          }
+          faces.push({A:pa,B:pb,C:pc,z:(pa.z+pb.z+pc.z)/3,c:color,alpha,floor,y:(a.y+b.y+c.y)/3})
+        };
+        push(wa,wb,wc,A,B,C);
       }
     });
-    faces.sort((a,b)=>b.z-a.z);
+    faces.sort((a,b)=>a.floor!==b.floor?(a.floor?-1:1):a.floor?(a.y-b.y||b.z-a.z):b.z-a.z);
     ctx.lineJoin='round';ctx.lineWidth=.55;
     for(const f of faces){ctx.globalAlpha=f.alpha;ctx.fillStyle=f.c;ctx.strokeStyle=f.c;ctx.beginPath();ctx.moveTo(f.A.x,f.A.y);ctx.lineTo(f.B.x,f.B.y);ctx.lineTo(f.C.x,f.C.y);ctx.closePath();ctx.fill();if(f.alpha>=.98)ctx.stroke()}
     ctx.globalAlpha=.72;ctx.fillStyle='#b8e4f9';for(const q of particles){ctx.beginPath();ctx.arc(q.x,q.y,Math.max(.7,12/q.z),0,Math.PI*2);ctx.fill()}
