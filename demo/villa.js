@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.3';
+import {createSoftwareRenderer} from './software.js?v=0.4.4';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -88,7 +88,7 @@ export function createVilla(host,selectRoom){
  box(-1.4,1,-6.55,4.65,.09,.83,stone,f);
  box(-1.0,.62,-3.3,2.9,1.15,1.08,woodDark,f);box(-1,1.23,-3.3,3.15,.11,1.35,stone,f);
  for(const x of [-1.9,-.85,.2]){cyl(x,.4,-2.16,.22,.8,metal,f);cyl(x,.83,-2.16,.33,.13,sofaMat,f)}
- box(-2.85,1.19,-6.54,.48,.35,.42,black,f);box(-2.85,1.33,-6.3,.32,.13,.06,metal,f);cyl(-2.85,1.07,-6.19,.075,.15,white,f);signals.coffee=box(-2.72,1.39,-6.265,.08,.048,.03,material('#8af0a0',.5,{emissive:'#50ff80'}),f,false);
+ 
  // dining table and chairs
  box(.8,.82,-1.0,1.7,.12,.95,wood,f);for(const x of [.13,1.47])for(const z of [-1.49,-.51])cyl(x,.4,z,.055,.8,trim,f);
  for(const x of [.18,1.42])for(const z of [-2.0,-.1]){box(x,.43,z,.58,.12,.55,sofaMat,f);box(x,.72,z+(z<-1?-.22:.22),.58,.5,.1,wood,f)}
@@ -99,8 +99,25 @@ export function createVilla(host,selectRoom){
  for(let i=0;i<4;i++)box(4.05+i*.88,.67,-1.85,.81,.16,.77,linen,f);
  box(5.8,.36,-3.3,1.7,.11,.86,woodDark,f);box(5.8,.18,-3.3,1.45,.32,.67,metal,f);
  box(6,.38,-6.55,4.0,.62,.65,wood,f);box(6,1.75,-6.55,3.0,1.7,.12,black,f);
- const screenMat=material('#10171e',.32,{emissive:'#1f4d75',emissiveIntensity:0});box(6,1.75,-6.477,2.87,1.57,.026,screenMat,f,false);signals.tv=screenMat;
- box(8.7,2.57,-6.6,1.0,.28,.22,white,f);signals.ac=box(8.7,2.56,-6.477,.28,.025,.02,material('#50d9b2',.4,{emissive:'#4effb8'}),f,false);
+ // The existing company film plays silently on the actual TV surface in both renderers.
+ const screenMat=material('#10171e',.32,{emissive:'#1f4d75',emissiveIntensity:0});
+ box(6,1.75,-6.477,2.87,1.57,.026,screenMat,f,false);
+ const tv=document.createElement('video');tv.src=new URL('../videos/daluvolt-intro.mp4',import.meta.url).href;tv.muted=true;tv.defaultMuted=true;tv.loop=true;tv.playsInline=true;tv.preload='none';
+ // A shared canvas texture also works in the CPU fallback; preserve the film's aspect ratio.
+ const tvCanvas=document.createElement('canvas');tvCanvas.width=640;tvCanvas.height=360;
+ const tvCtx=tvCanvas.getContext('2d'),tvTexture=new T.CanvasTexture(tvCanvas);tvTexture.colorSpace=T.SRGBColorSpace;
+ const tvFace=new T.Mesh(new T.PlaneGeometry(2.84,1.56),new T.MeshBasicMaterial({map:tvTexture,toneMapped:false}));
+ tvFace.position.set(6,1.75,-6.454);tvFace.userData.videoScreen=true;tvFace.visible=false;f.add(tvFace);
+ let tvPlaying=false,lastTvFrame=-1;
+ function paintTV(){
+   tvCtx.fillStyle='#080b10';tvCtx.fillRect(0,0,640,360);
+   if(tv.readyState>=2&&tv.videoWidth){const k=Math.min(640/tv.videoWidth,360/tv.videoHeight),w=tv.videoWidth*k,h=tv.videoHeight*k;tvCtx.drawImage(tv,(640-w)/2,(360-h)/2,w,h)}
+   else {tvCtx.fillStyle='#f8d044';tvCtx.font='bold 54px Arial';tvCtx.textAlign='center';tvCtx.fillText('DA⚡LU VOLT',320,186);tvCtx.fillStyle='#d5d9de';tvCtx.font='20px Arial';tvCtx.fillText(tv.error?'Film niedostępny':'Ładowanie filmu…',320,224)}
+   tvTexture.needsUpdate=true;
+ }paintTV();
+ function syncTV(on){if(on===tvPlaying)return;tvPlaying=on;if(on){tv.play().catch(()=>{paintTV()})}else{tv.pause();lastTvFrame=-1}}
+
+ box(8.7,2.57,-6.6,1.0,.28,.22,white,f);signals.ac=box(8.7,2.56,-6.465,.40,.055,.024,material('#50d9b2',.4,{emissive:'#4effb8',emissiveIntensity:2.5}),f,false);
  // Bedroom: low platform bed and upholstered headboard.
  box(-7,.24,2.3,2.25,.4,2.75,woodDark,f);box(-7,.53,2.3,2.12,.2,2.55,linen,f);box(-7,.84,3.45,2.25,1.06,.22,sofaMat,f);
  box(-7,.69,1.9,2.09,.12,1.54,material('#a9a89a'),f);
@@ -112,8 +129,8 @@ export function createVilla(host,selectRoom){
  box(-9.39,.25,6.55,.97,.46,1.9,white,f);box(-9.39,.49,6.55,.78,.06,1.7,waterMat.clone(),f);
  box(-4.65,.025,6.6,1.17,.06,1.8,tileMat,f);box(-5.3,1.25,6.6,.055,2.45,1.8,glass,f,false);
  const car=group(f);car.position.set(-7.35,0,-4.0);box(0,.51,0,2.05,.63,3.9,charcoal,car);box(0,.99,-.12,1.75,.49,2.05,glass,car);for(const x of [-1,1])for(const z of [-1.25,1.25]){const wheel=cyl(x,.28,z,.34,.22,black,car);wheel.rotation.z=Math.PI/2}
- box(-9.5,1.12,-.55,.45,1.62,.35,white,f);box(-8.85,1.12,-.55,.62,1.62,.35,white,f);signals.ev=box(-9.5,1.56,-.34,.19,.07,.03,material('#63ee9b',.5,{emissive:'#63ee9b'}),f,false);
- box(-8.1,.93,-.62,.37,1.7,.45,metal,f);signals.circulation=box(-8.1,1.25,-.375,.15,.07,.03,material('#79e5ee',.4,{emissive:'#76e5ee'}),f,false);
+ box(-9.5,1.12,-.55,.45,1.62,.35,white,f);box(-8.85,1.12,-.55,.62,1.62,.35,white,f);signals.ev=box(-9.5,1.56,-.34,.19,.07,.03,material('#63ee9b',.5,{emissive:'#63ee9b',emissiveIntensity:2.2}),f,false);
+ box(-8.1,.93,-.62,.37,1.7,.45,metal,f);signals.circulation=box(-8.1,1.25,-.375,.15,.07,.03,material('#ff9f4b',.4,{emissive:'#ff9f4b',emissiveIntensity:2}),f,false);
  // Pool, terrace seating and landscaping.
  // Grout bed and individual paving stones; no coplanar faces or transparent water layers.
  const paving=[material('#aaa49a'),material('#9d988e'),material('#b5ada1'),material('#a7a299')];
@@ -170,9 +187,31 @@ export function createVilla(host,selectRoom){
  // Mower and sprinkler particles (all in the same model).
  const dock=group();dock.position.set(13,0,10);box(0,.17,0,.9,.28,.85,charcoal,dock);box(0,.34,-.26,.9,.15,.22,metal,dock);
  const mower=group();box(0,.18,0,.70,.27,.54,charcoal,mower);box(0,.34,0,.56,.11,.40,material('#c7ad50'),mower);for(const x of [-.32,.32])box(x,.12,0,.13,.25,.43,black,mower);
- const sprinklers=[];for(const [x,z] of [[-1,10],[6,10],[12,3]]){
-  const count=140,geo=new T.BufferGeometry();const pos=new Float32Array(count*3),arr=Array.from({length:count},()=>[rand()*Math.PI*2,rand(),.8+rand()*2.9]);geo.setAttribute('position',new T.BufferAttribute(pos,3));
-  const points=new T.Points(geo,new T.PointsMaterial({color:'#b8e4f9',size:.055,transparent:true,opacity:.72,depthWrite:false}));scene.add(points);points.visible=false;cyl(x,.06,z,.09,.12,black);sprinklers.push({x,z,points,arr,pos})
+ // Easily visible, world-anchored effects and labels, shared by GPU and CPU rendering.
+ function marker(text,x,y,z,color,scale=3.0){
+   const can=document.createElement('canvas');can.width=512;can.height=96;const c=can.getContext('2d');
+   c.fillStyle='#121b25';c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.roundRect(4,4,504,88,22);c.fill();c.stroke();
+   c.fillStyle=color;c.font='bold 31px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(text,256,48);
+   const tex=new T.CanvasTexture(can);tex.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+   sp.position.set(x,y,z);sp.scale.set(scale,scale*96/512,1);sp.visible=false;scene.add(sp);return sp;
+ }
+ function motionPoints(count,color,size){
+   const geo=new T.BufferGeometry(),pos=new Float32Array(count*3);geo.setAttribute('position',new T.BufferAttribute(pos,3));
+   const points=new T.Points(geo,new T.PointsMaterial({color,size,transparent:true,opacity:.93,depthWrite:false,depthTest:false}));
+   points.frustumCulled=false;points.visible=false;scene.add(points);return {points,pos,count};
+ }
+ function fillPoints(effect,fn){
+   for(let j=0;j<effect.count;j++){const v=fn(j),k=j*3;effect.pos[k]=v[0];effect.pos[k+1]=v[1];effect.pos[k+2]=v[2]}effect.points.geometry.attributes.position.needsUpdate=true;
+ }
+ const acFlow=motionPoints(66,'#83ecff',.105),acMarker=marker('❄  CHŁODZENIE',8.4,3.15,-5.7,'#8deaff',2.6);
+ const cwuFlow=motionPoints(50,'#ffb25d',.12),cwuMarker=marker('↻  CYRKULACJA CWU',-7,2.55,6.45,'#ffc079',3.2);
+ const evFlow=motionPoints(40,'#8dff8d',.14),evMarker=marker('ϟ  ŁADOWANIE 3,7 kW',-7.35,3.75,-3.6,'#a8ff9b',4.3);
+ const evRoute=[V(-9.5,.75,-.55),V(-9.3,.25,-.9),V(-9.05,.25,-3.2),V(-8.15,.62,-3.6)];
+ const cableCurve=new T.CatmullRomCurve3(evRoute),cable=new T.Mesh(new T.TubeGeometry(cableCurve,32,.045,6,false),material('#252d35'));scene.add(cable);cable.visible=false;
+ const sprinklers=[];for(const [i,[x,z]] of [[-1,10],[6,10],[12,3]].entries()){
+   const effect=motionPoints(180,'#bdeeff',.13),arr=Array.from({length:effect.count},(_,j)=>[j%12*Math.PI/6,rand(),1.7+rand()*1.7]);
+   const mark=marker('♒  SEKCJA '+(i+1),x,2.15,z,'#a9eaff',3.0);
+   cyl(x,.06,z,.09,.12,black);sprinklers.push({x,z,...effect,arr,mark});
  }
  // Name markers shown in the cutaway.
  for(const [id,x,z] of floors){const name={garage:'GARAŻ',kitchen:'KUCHNIA',living:'SALON',bedroom:'SYPIALNIA',bath:'ŁAZIENKA'}[id];const can=document.createElement('canvas');can.width=256;can.height=64;const ctx=can.getContext('2d');ctx.fillStyle='#192127';ctx.globalAlpha=.92;ctx.fillRect(0,0,256,64);ctx.globalAlpha=1;ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7f3e8';ctx.fillText(name,128,32);const spr=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(can),depthTest:false,transparent:true}));spr.position.set(x,1.35,z);spr.scale.set(2.5,.63,1);scene.add(spr);labels.push(spr)}
@@ -183,14 +222,22 @@ export function createVilla(host,selectRoom){
   for(const [k,b] of Object.entries(blinds))b.shade.parent.visible=true;
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
  }
- const weather={day:{sky:'#a6c8df',light:3.3,ambient:2.5,color:'#ffffff'},evening:{sky:'#748398',light:2.0,ambient:1.55,color:'#ffd4a2'},night:{sky:'#131e2f',light:.12,ambient:.32,color:'#a0b7df'},rain:{sky:'#697981',light:.48,ambient:1.35,color:'#bdced8'}};
+ const weather={day:{sky:'#a6c8df',light:3.3,ambient:2.5,color:'#ffffff'},evening:{sky:'#748398',light:2.0,ambient:1.55,color:'#ffd4a2'},night:{sky:'#131e2f',light:.12,ambient:.32,color:'#a0b7df'}};
  function update(s){state=s;const w=weather[s.time];scene.background.set(w.sky);scene.fog.color.set(w.sky);sun.intensity=w.light;sun.color.set(w.color);hemi.intensity=w.ambient;
    for(const [id,a] of Object.entries(lamps)){const v=(s.values[id]||0)/100,c=s.colors[id]||a.c;a.mat.emissive.set(c);a.mat.emissiveIntensity=v*3.4;a.p.color.set(c);a.p.intensity=v*42}
    for(const [p,m] of gardenSpots){const n=s.values['light.garden_trees']/100;p.intensity=n*24;m.emissiveIntensity=n*2.7}
    for(const m of pathSpots)m.emissiveIntensity=s.values['light.garden_path']/100*3;
    waterMat.color.set('#247b95').lerp(new T.Color(s.colors['light.garden_pool']||'#70caff'),s.values['light.garden_pool']/100*.55);waterMat.emissive.set(s.colors['light.garden_pool']||'#70caff');waterMat.emissiveIntensity=s.values['light.garden_pool']/100*.24;
-   signals.tv.emissiveIntensity=s.values['switch.tv']?1.8:0;signals.tv.color.set(s.values['switch.tv']?'#325a7a':'#10171e');
-   for(const [k,o] of Object.entries(signals))if(k!=='tv')o.visible=!!s.values['switch.'+k];
+   const showTV=!!s.values['switch.tv']&&mode==='living';
+   tvFace.visible=showTV;syncTV(showTV);screenMat.emissiveIntensity=showTV?.25:0;
+   for(const [k,o] of Object.entries(signals))o.visible=!!s.values['switch.'+k];
+   acFlow.points.visible=acMarker.visible=!!s.values['switch.ac']&&mode==='living';
+   cwuFlow.points.visible=cwuMarker.visible=!!s.values['switch.circulation']&&mode==='bath';
+   const charge=!!s.values['switch.ev'],exterior=mode==='home'||mode==='garden';
+   evFlow.points.visible=evMarker.visible=charge&&(mode==='garage'||exterior);
+   cable.visible=charge&&mode==='garage';evMarker.position.y=exterior?4.25:2.20;
+   for(const [i,sp] of sprinklers.entries()){sp.points.visible=sp.mark.visible=!!s.values['switch.irrigation'+(i+1)]&&(mode==='home'||mode==='garden');}
+
    // In cutaway, detach blinds and garage door from hidden exterior while retaining world transforms.
    const cut=mode!=='home'&&mode!=='garden';
    for(const [id,b] of Object.entries(blinds)){const parent=b.shade.parent; if(cut&&parent.parent===external){scene.attach(parent);parent.userData.cutWindow=true;}else if(!cut&&parent.userData.cutWindow){external.attach(parent);parent.userData.cutWindow=false}parent.visible=!cut||id==='cover.'+mode;}
@@ -210,7 +257,13 @@ export function createVilla(host,selectRoom){
      for(const [id,b] of Object.entries(blinds)){const h=Math.max(.035,b.full*(1-state.values[id]/100));b.shade.scale.y=lerp(b.shade.scale.y,h,smooth);b.shade.position.y=b.base-b.shade.scale.y/2}
      doors.garage.position.y=lerp(doors.garage.position.y,1.31+state.values['cover.garage']/100*2.4,smooth);
      const mowing=!!state.values['switch.mower'];if(mowing&&!reduced){mow+=dt*.15;const lane=Math.floor(mow)%8,progress=mow%1;const x=lane%2?12-progress*18:-6+progress*18,z=8.4+lane*.64;mowPos.lerp(V(x,0,z),.12);mower.rotation.y=lane%2?-Math.PI/2:Math.PI/2}else{mowPos.lerp(V(13,0,10),smooth);mower.rotation.y=0}mower.position.copy(mowPos);
-     sprinklers.forEach((s,i)=>{s.points.visible=!!state.values['switch.irrigation'+(i+1)];if(s.points.visible){s.arr.forEach(([a,p,r],j)=>{const u=(p+(reduced?0:clock*.9))%1;const q=j*3;s.pos[q]=s.x+Math.cos(a)*r*u;s.pos[q+1]=.15+Math.sin(u*Math.PI)*1.05;s.pos[q+2]=s.z+Math.sin(a)*r*u});s.points.geometry.attributes.position.needsUpdate=true}});
+     const phase=reduced?0:clock;
+     if(tvFace.visible&&tv.currentTime!==lastTvFrame){paintTV();lastTvFrame=tv.currentTime}
+     if(acFlow.points.visible)fillPoints(acFlow,j=>{const u=(j/66+phase*.6)%1;return [8.7+Math.sin(j*2.7)*(.3+u*.85),2.52-u*1.35,-6.37+u*2.7]});
+     if(cwuFlow.points.visible)fillPoints(cwuFlow,j=>{const a=(j/50+phase*.42)*Math.PI*2;return [-7+Math.cos(a)*1.25,1.3+Math.sin(a*2)*.22,6.45+Math.sin(a)*.95]});
+     if(evFlow.points.visible)fillPoints(evFlow,j=>{const u=(j/40+phase*.45)%1;if(mode==='garage'){const p=cableCurve.getPointAt(u);return [p.x,p.y+.065,p.z]}return [-7.35+Math.cos(u*Math.PI*2)*1.15,3.55+Math.sin(u*Math.PI)*.65,-3.6+Math.sin(u*Math.PI*2)*1.6]});
+     sprinklers.forEach(s=>{if(s.points.visible)fillPoints(s,j=>{const [a,p,r]=s.arr[j],u=(p+phase*.85)%1;return [s.x+Math.cos(a+phase*.18)*r*u,.15+Math.sin(u*Math.PI)*1.65,s.z+Math.sin(a+phase*.18)*r*u]})});
+
      
    }
    renderer.render(scene,camera);requestAnimationFrame(frame)

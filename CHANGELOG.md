@@ -1,5 +1,10 @@
 # Historia wersji
 
+## v0.4.4 — 2026-12-24
+- Telewizor wyświetla istniejący film DaLuVolt bez dźwięku (także w rendererze Canvas2D), dodano czytelne animacje klimatyzacji, cyrkulacji CWU i ładowania samochodu.
+- Widok całego domu ma wyłącznie funkcje zewnętrzne; usunięto ekspres i deszcz.
+- Wzmocniono widoczność strumieni podlewania; aktywacja podlewania zatrzymuje kosiarkę, zmiana sekcji wyłącza poprzednią. Zdarzenia HA są synchronizowane po przetworzeniu całej zmiany.
+
 ## v0.4.3 — 2026-12-24
 - Sceny przeniesiono do wizualizacji; na telefonie model i wybór pomieszczeń pozostają widoczne podczas przewijania urządzeń.
 - Rozdzielono powierzchnie tarasu, płytek, basenu i gruntu oraz poprawiono precyzję głębi i odbicia wody.

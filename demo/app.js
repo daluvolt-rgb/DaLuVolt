@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.3';
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.4';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -9,16 +9,16 @@ function selectRoom(id){if(!ROOMS.some(r=>r.id===id))return;state.room=id;render
 function announceDevice(d,v){status(d.name+' · '+valueLabel(d,v))}
 function change(id,v,source='native'){
  const d=BY_ID[id];if(!d)return;
- if(!setValue(state,id,v)){status(state.time==='rain'?'Deszcz — urządzenie ogrodowe zablokowane':state.values['switch.mower']?'Robot kosi — nawadnianie zablokowane':'Funkcja niedostępna w tym pakiecie');syncHA();refreshValues();return}
+ if(!setValue(state,id,v)){status('Funkcja niedostępna w tym pakiecie');if(source!=='ha')syncHA();refreshValues();return}
  state.scene=null;announceDevice(d,state.values[id]);refreshValues();model?.update(state);
  // Interlocks may turn other entities off. Synchronize only after the backend's event.
- if(source!=='ha'||id==='switch.mower'||id.startsWith('switch.irrigation'))syncHA();
+ if(source!=='ha')syncHA();
 }
 function reset(){clearTimeout(sceneTimer);const tier=state.tier;state=createState(tier);status('Demo zresetowane');render();model?.focus('home',true);syncHA()}
 function scene(id){
  clearTimeout(sceneTimer);if(!runScene(state,id))return;
  status('Scena: '+SCENES.find(s=>s.id===id).name);render();model?.focus(state.room==='tech'?'home':state.room);syncHA();
- if(id==='morning'){sceneTimer=setTimeout(()=>{if(state.scene==='morning'){selectRoom('kitchen');status('Pobudka · kawa i cyrkulacja CWU, zależnie od pakietu')}},2400)}
+ if(id==='morning'){sceneTimer=setTimeout(()=>{if(state.scene==='morning'){selectRoom('kitchen');status('Pobudka · rolety i cyrkulacja CWU, zależnie od pakietu')}},2400)}
 }
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 function hexColor(rgb){return '#'+rgb.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')}
@@ -31,17 +31,20 @@ function haEntity(d){
 }
 function syncHA(){if(haReady&&provider){provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity)}}
 function consumeHA(e){
- const states=e.detail?.states;if(!states)return;
+ const states=e.detail?.states;if(!states||e.currentTarget!==provider)return;
  let changes=[];
  for(const d of DEVICES){if(d.tier>state.tier)continue;const s=states[d.id];if(!s)continue;
  let v=d.kind==='climate'?(s.attributes.temperature??state.values[d.id]):d.kind==='light'?(s.state==='on'?Math.round((s.attributes.brightness??255)/2.55):0):d.kind==='cover'?(s.state==='closed'?0:(s.attributes.current_position??100)):s.state==='on'?1:0;
  if(v!==state.values[d.id])changes.push([d.id,v]);
  if(d.color&&s.attributes.rgb_color){const c=hexColor(s.attributes.rgb_color);if(c!==state.colors[d.id]){state.colors[d.id]=c;model?.update(state)}}
  }
+ // Apply off events first and reconcile interlocks once, after the complete HA snapshot.
+ changes.sort((a,b)=>Number(!!a[1])-Number(!!b[1]));
  changes.forEach(([id,v])=>change(id,v,'ha'));
+ if(changes.some(([id])=>id==='switch.mower'||id.startsWith('switch.irrigation')))syncHA();
 }
 function cardConfig(d){
- return {type:'tile',entity:d.id,name:deviceName(d),vertical:false,tap_action:{action:'more-info'},icon_tap_action:{action:['cover','climate'].includes(d.kind)?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:d.kind==='climate'?{features:[{type:'target-temperature'}]}:{})}
+ return {type:'tile',entity:d.id,name:deviceName(d),vertical:false,tap_action:{action:d.kind==='switch'?'toggle':'more-info'},icon_tap_action:{action:['cover','climate'].includes(d.kind)?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:d.kind==='climate'?{features:[{type:'target-temperature'}]}:{})}
 }
 function renderHA(list,container){
  provider=el('ha-embed-provider');provider.setAttribute('color-scheme','dark');provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity);provider.addEventListener('states-changed',consumeHA);
@@ -67,7 +70,7 @@ function nativeDevice(d){
 }
 function renderEnergy(){
  const a=$('#energy');a.hidden=state.room!=='tech'||state.tier!==2;if(a.hidden)return;
- const pv=state.time==='day'?5.2:state.time==='rain'?1.1:state.time==='evening'?.8:0,load=1.1+Object.entries(state.values).filter(([id])=>id.startsWith('light.')).reduce((n,[,v])=>n+v/100*.08,0)+(state.values['switch.ev']?3.7:0)+(state.values['switch.ac']?.8:0);
+ const pv=state.time==='day'?5.2:state.time==='evening'?.8:0,load=1.1+Object.entries(state.values).filter(([id])=>id.startsWith('light.')).reduce((n,[,v])=>n+v/100*.08,0)+(state.values['switch.ev']?3.7:0)+(state.values['switch.ac']?.8:0);
  const net=pv-load;
  const metrics=[['Fotowoltaika',pv],['Dom',load],['Sieć (oddawanie + / pobór −)',net]];
  a.replaceChildren(el('h4','energy-title','Przepływ energii · symulacja'));const grid=el('div','energy-metrics');for(const [k,v] of metrics){const b=el('div','',k);b.append(el('b','',v.toFixed(1)+' kW'));grid.append(b)}a.append(grid)
@@ -102,4 +105,4 @@ render();
 const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
 script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
 script.onerror=()=>{haReady=false;render()};document.head.append(script);
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.3');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.4');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
