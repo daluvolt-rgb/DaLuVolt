@@ -47,6 +47,8 @@ Ten plik jest wspólną instrukcją dla ludzi i asystentów AI pracujących nad 
 
 - Od v0.4.6 sceny mają formę sekwencji filmowej: kamera najpierw kadruje urządzenie/pomieszczenie, następnie wykonuje i pokazuje zmianę stanu, po czym przechodzi do następnego etapu. Pomijaj niezmieniane i niedostępne urządzenia, utrzymuj synchronizację HA, umożliwiaj przerwanie sceny. Idę spać i Wychodzę kończą widokiem całej posesji, Kino / TV salonem.
 
+- Od v0.4.9 zachowuj gesty nawigacji kamery: obrót jednym palcem, przesuwanie i zoom dwoma palcami, sterowanie myszą i klawiaturą. Gesty działają tylko na modelu; przyciski pomieszczeń i Cały dom resetują kadr. Ręczne sterowanie przerywa automatyczne ujęcia.
+
 ## 6. Formularz kontaktowy
 
 - Przycisk główny: "Wyślij zapytanie". Odbiorca firmowy: daluvolt@gmail.com. Temat wiadomości ma zaczynać się od [Oferta].

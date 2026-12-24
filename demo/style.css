@@ -68,3 +68,8 @@
 
 #mower-view[hidden]{display:none}
 #mower-view{margin-left:auto;white-space:nowrap}
+
+/* Gestures reserved for the interactive model only; the panel still scrolls normally. */
+#viewport.model-interactive,#viewport.model-interactive canvas{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;cursor:grab}
+#viewport.model-interactive canvas:active{cursor:grabbing}
+#viewport:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}

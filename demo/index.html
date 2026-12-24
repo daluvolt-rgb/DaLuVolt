@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Villa 190 — DA⚡LU VOLT | Demo</title>
 <meta name="description" content="Przetestuj trzy warianty inteligentnego domu DA LU VOLT w interaktywnym modelu 3D.">
-<link rel="stylesheet" href="style.css?v=0.4.8">
-<script type="module" src="app.js?v=0.4.8"></script>
+<link rel="stylesheet" href="style.css?v=0.4.9">
+<script type="module" src="app.js?v=0.4.9"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../?v=0.4.8"><img src="../images/logo.webp" alt="DA LU VOLT"></a>
+  <a class="brand" href="../?v=0.4.9"><img src="../images/logo.webp" alt="DA LU VOLT"></a>
   <div class="top-title"><h1>Smart Villa 190</h1><p>Interaktywny dom demonstracyjny</p></div>
   <div class="packages" aria-label="Wybierz wariant inteligentnego domu">
     <button data-package="0" aria-pressed="false">Essential</button>
     <button data-package="1" aria-pressed="false">Comfort</button>
     <button data-package="2" aria-pressed="true">Exclusive</button>
   </div>
-  <a class="back" href="../?v=0.4.8#oferta">← Oferta</a>
+  <a class="back" href="../?v=0.4.9#oferta">← Oferta</a>
 </header>
 <main class="workspace">
   <section class="viewer" aria-label="Interaktywny model domu">
     <div class="viewer-stage">
-    <div id="viewport" tabindex="0" aria-label="Model domu 3D. Wybierz pomieszczenie w panelu.">
+    <div id="viewport" tabindex="0" aria-label="Model domu 3D. Rozsuń dwa palce, aby przybliżyć; przeciągnij dwoma palcami, aby przesunąć; jednym palcem obróć. Na klawiaturze strzałki przesuwają, plus i minus przybliżają i oddalają.">
       <img class="fallback-image" src="../images/exclusive.webp" alt="Willa — zdjęcie poglądowe">
     </div>
     <div class="viewer-top">
@@ -37,7 +37,7 @@
         <button data-time="day">☀ Dzień</button><button data-time="evening" aria-pressed="true">◐ Wieczór</button><button data-time="night">☾ Noc</button>
       </div>
     </div>
-    <p class="model-note">Model koncepcyjny 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić widok całego domu.</p>
+    <p class="model-note">Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.</p>
     </div>
     <div id="energy-flow" class="energy-flow" aria-label="Symulowany przepływ energii">
       <div class="flow-metric solar"><span>☀ PV</span><strong id="flow-pv">0,0 kW</strong></div>
@@ -49,14 +49,14 @@
     <section class="scene-section" aria-label="Sceny domu"><h3>Sceny</h3><div id="scenes" class="scenes"></div></section>
   </section>
   <aside class="panel" aria-label="Panel sterowania domem">
-    <div class="panel-head"><div class="panel-icon" aria-hidden="true">⌂</div><div><h2>Dom</h2><p id="panel-name">Panel symulacji</p></div><span class="version">v0.4.8</span></div>
+    <div class="panel-head"><div class="panel-icon" aria-hidden="true">⌂</div><div><h2>Dom</h2><p id="panel-name">Panel symulacji</p></div><span class="version">v0.4.9</span></div>
     <nav id="rooms" class="rooms" aria-label="Pomieszczenia"></nav>
     <div class="device-head"><div><h3 id="room-heading">Cały dom</h3><small id="device-count"></small></div><div class="device-actions"><button id="panel-mode" class="text-btn" hidden>Panel prosty</button><button id="reset" class="text-btn">Resetuj</button></div></div>
     <div class="device-scroll">
     <div id="devices"></div>
     <div id="energy" hidden></div>
     <div id="locked"></div>
-    <div class="panel-foot"><p>Symulacja — nie steruje rzeczywistymi urządzeniami.</p><a href="../?v=0.4.8#kontakt">Porozmawiajmy o Twoim domu ↗</a></div>
+    <div class="panel-foot"><p>Symulacja — nie steruje rzeczywistymi urządzeniami.</p><a href="../?v=0.4.9#kontakt">Porozmawiajmy o Twoim domu ↗</a></div>
     </div>
   </aside>
 </main>

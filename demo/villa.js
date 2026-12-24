@@ -1,8 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.8';
-import {energyState} from './state.js?v=0.4.8';
+import {createSoftwareRenderer} from './software.js?v=0.4.9';
+import {energyState} from './state.js?v=0.4.9';
+import {transformView,installNavigation} from './navigation.js?v=0.4.9';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
-export function createVilla(host,selectRoom){
+export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
  let renderer;try {const probe=document.createElement('canvas');if(!probe.getContext('webgl2')&&!probe.getContext('webgl'))throw Error('WebGL disabled');renderer=new T.WebGLRenderer({canvas:probe,antialias:true,alpha:false,powerPreference:'high-performance'});}catch{renderer=createSoftwareRenderer(T);}
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=innerWidth>850&&!renderer.isSoftware;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.outputColorSpace=T.SRGBColorSpace;
@@ -305,7 +306,7 @@ export function createVilla(host,selectRoom){
  }
  // Name markers shown in the cutaway.
  for(const [id,x,z] of floors){const name={garage:'GARAŻ',kitchen:'KUCHNIA',living:'SALON',bedroom:'SYPIALNIA',bath:'ŁAZIENKA'}[id];const can=document.createElement('canvas');can.width=256;can.height=64;const ctx=can.getContext('2d');ctx.fillStyle='#192127';ctx.globalAlpha=.92;ctx.fillRect(0,0,256,64);ctx.globalAlpha=1;ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7f3e8';ctx.fillText(name,128,32);const spr=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(can),depthTest:false,transparent:true}));spr.position.set(x,1.35,z);spr.scale.set(2.5,.63,1);scene.add(spr);labels.push(spr)}
- let state=null,mode='home',followMower=false,angle=Math.atan2(23,24),target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let state=null,mode='home',followMower=false,manualView=false,target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  camera.position.copy(desiredPos);camera.lookAt(look);
  const closeups={
    'living:tv':{center:[6,1.55,-6.25],camera:[7.2,3.8,-1.7]},
@@ -315,7 +316,7 @@ export function createVilla(host,selectRoom){
    'bedroom:blind':{center:[-4,1.45,2.5],camera:[2.0,4.6,5.2]},
    'garage:gate':{center:[-9.98,1.3,-3.5],camera:[-16,4.7,0.2]}
  };
- function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}if(mode==='home'){angle=Math.atan2(23,24)}const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
+ function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower){target.copy(mower.position).add(V(0,.17,0));desiredPos.copy(mower.position).add(V(1.22,.95,1.55))}manualView=false;const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
   // Keep the controlled window and door visible in the cutaway, using the full window frame only.
   for(const [k,b] of Object.entries(blinds))b.shade.parent.visible=true;
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
@@ -347,11 +348,24 @@ export function createVilla(host,selectRoom){
    for(const [id,b] of Object.entries(blinds)){const parent=b.shade.parent; if(cut&&parent.parent===external){scene.attach(parent);parent.userData.cutWindow=true;}else if(!cut&&parent.userData.cutWindow){external.attach(parent);parent.userData.cutWindow=false}parent.visible=!cut||id==='cover.'+mode;}
    if(cut&&doors.garage.parent===external)scene.attach(doors.garage);else if(!cut&&doors.garage.parent===scene)external.attach(doors.garage);doors.garage.visible=!cut||mode==='garage';
  }
- const pointer={x:0,y:0,drag:false,start:false},ray=new T.Raycaster(),ndc=new T.Vector2();
- renderer.domElement.addEventListener('pointerdown',e=>{pointer.x=e.clientX;pointer.y=e.clientY;pointer.drag=false;pointer.start=true;renderer.domElement.setPointerCapture?.(e.pointerId)});
- renderer.domElement.addEventListener('pointermove',e=>{if(!pointer.start||mode!=='home')return;const dx=e.clientX-pointer.x;if(Math.abs(dx)>3){pointer.drag=true;angle-=dx*.009;desiredPos.set(Math.sin(angle)*38,23,Math.cos(angle)*38);pointer.x=e.clientX}});
- renderer.domElement.addEventListener('pointerup',e=>{if(pointer.start&&!pointer.drag){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(roomMeshes)[0];if(hit)selectRoom(hit.object.userData.room)}pointer.start=false});
- renderer.domElement.addEventListener('pointercancel',()=>pointer.start=false);
+ const ray=new T.Raycaster(),ndc=new T.Vector2(),surface=renderer.domElement;
+ function manualGesture(g){
+   if(!manualView){
+     // Take over the current rendered pose, not the destination of an in-progress scene.
+     followMower=false;manualView=true;desiredPos.copy(camera.position);target.copy(look);onNavigate();
+   }
+   const {width,height}=surface.getBoundingClientRect();
+   const next=transformView({position:desiredPos.toArray(),target:target.toArray(),fov:camera.fov,width,height},g);
+   target.fromArray(next.target);desiredPos.fromArray(next.position);
+   camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look);
+ }
+ installNavigation(surface,{keyboardTarget:host,gesture:manualGesture,tap:e=>{
+   const r=surface.getBoundingClientRect();
+   ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+   camera.updateMatrixWorld(true);ray.setFromCamera(ndc,camera);
+   const hit=ray.intersectObjects(roomMeshes)[0];if(hit)selectRoom(hit.object.userData.room);
+ }});
+ host.classList.add('model-interactive');
  const resize=()=>{const {width,height}=host.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.fov=width/height<1?55:width/height>2?47:42;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(host);resize();
  let prev=performance.now(),clock=0,mow=0,mowPos=V(13,.0,10);
  function frame(now){

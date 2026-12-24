@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.9 — 2026-12-24
+- Ulepszono nawigację kamery: przybliżanie i oddalanie dwoma palcami, przesuwanie kadru dwoma palcami, obrót jednym palcem we wszystkich widokach; na komputerze rolka, prawy przycisk lub Shift i przeciąganie, a także klawiatura.
+- Przybliżanie uwzględnia położenie palców lub kursora. Ręczne sterowanie przejmuje kamerę ze sceny i śledzenia robota; wybór pomieszczenia lub Cały dom przywraca ustalony kadr. Gesty nie blokują przewijania panelu.
+
 ## v0.4.8 — 2026-12-24
 - Poprawiono przycinanie powierzchni w awaryjnym rendererze Canvas2D przy bliskim ujęciu kamery, aby trawnik pozostawał widoczny pod robotem. Poprawiono kolejność rysowania jego kół i obudowy.
 
