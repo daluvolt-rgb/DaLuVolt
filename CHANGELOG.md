@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.10 — 2026-12-24
+- Doprecyzowano punkt przybliżenia na trawniku: zoom wokół kursora lub środka gestu uwzględnia perspektywę i przecięcie promienia z gruntem, zamiast zakładać płaszczyznę kadru.
+
 ## v0.4.9 — 2026-12-24
 - Ulepszono nawigację kamery: przybliżanie i oddalanie dwoma palcami, przesuwanie kadru dwoma palcami, obrót jednym palcem we wszystkich widokach; na komputerze rolka, prawy przycisk lub Shift i przeciąganie, a także klawiatura.
 - Przybliżanie uwzględnia położenie palców lub kursora. Ręczne sterowanie przejmuje kamerę ze sceny i śledzenia robota; wybór pomieszczenia lub Cały dom przywraca ustalony kadr. Gesty nie blokują przewijania panelu.

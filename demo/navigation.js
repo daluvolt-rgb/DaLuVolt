@@ -13,12 +13,21 @@ export function transformView({position,target,fov,width,height},gesture){
    nextOffset=[distance*Math.cos(elevation)*Math.sin(azimuth),distance*Math.sin(elevation),distance*Math.cos(elevation)*Math.cos(azimuth)];
  }else{
    const nextDistance=clamp(distance*(gesture.factor??1),1.25,68);
-   // A screen-space anchor means pinch/wheel zooms towards the object under the fingers.
-   const oldScale=2*distance*Math.tan(fov*Math.PI/360)/Math.max(1,height);
-   const newScale=oldScale*nextDistance/distance;
+   // Use the terrain intersection for zoom anchoring when it lies within the plot.
+   // Preserve the actual point under the fingers rather than a tilted plane through the house.
+   const pixelScale=2*Math.tan(fov*Math.PI/360)/Math.max(1,height);
    const from=gesture.from||[width/2,height/2],to=gesture.to||from;
-   nextTarget=add(nextTarget,add(mul(right,(from[0]-width/2)*oldScale-(to[0]-width/2)*newScale),mul(up,-(from[1]-height/2)*oldScale+(to[1]-height/2)*newScale)));
+   const ray=add(mul(direction,-1),add(mul(right,(from[0]-width/2)*pixelScale),mul(up,-(from[1]-height/2)*pixelScale)));
+   const groundDepth=ray[1]<-.015?-position[1]/ray[1]:-1;
+   const hit=add(position,mul(ray,groundDepth));
+   const groundValid=groundDepth>.65&&groundDepth<distance*3&&Math.abs(hit[0])<19&&hit[2]>-15&&hit[2]<19;
+   const depth=gesture.kind==='zoom'&&groundValid?groundDepth:distance;
+   const anchor=add(position,mul(ray,depth)),ratio=nextDistance/distance;
+   const newDepth=depth*ratio;
+   const newCamera=add(add(anchor,mul(sub(position,anchor),ratio)),add(mul(right,(from[0]-to[0])*pixelScale*newDepth),mul(up,(to[1]-from[1])*pixelScale*newDepth)));
    nextOffset=mul(direction,nextDistance);
+   nextTarget=sub(newCamera,nextOffset);
+
  }
  // Prevent drifting outside the plot or diving under the terrain.
  nextTarget=[clamp(nextTarget[0],-19,19),clamp(nextTarget[1],0,7),clamp(nextTarget[2],-15,19)];
