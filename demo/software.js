@@ -13,10 +13,11 @@ export function createSoftwareRenderer(T) {
     scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.fillStyle=cssColor(scene.background||new T.Color('#718795'));ctx.fillRect(0,0,width,height);
-    const faces=[],sprites=[],particles=[],screens=[],lights=[];let ambient=.9,directional=1;
+    const faces=[],sprites=[],particles=[],screens=[],lines=[],lights=[];let ambient=.9,directional=1;
     scene.traverseVisible(o=>{if(o.isHemisphereLight)ambient=o.intensity;if(o.isDirectionalLight)directional=o.intensity;if(o.isPointLight&&o.intensity>.01)lights.push({p:o.getWorldPosition(new T.Vector3()),c:o.color,i:o.intensity,d:o.distance||8})});
     scene.traverseVisible(o=>{
       if(o.isSprite){const q=projected(o.getWorldPosition(new T.Vector3()),camera);if(q&&o.material.map?.image)sprites.push({q,image:o.material.map.image,s:o.scale});return}
+      if(o.isLine){const a=o.geometry.attributes.position,pts=[];for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);pts.push(projected(p.clone(),camera))}lines.push({pts,c:cssColor(o.material.color)});return}
       if(o.isPoints){const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);const q=projected(p.clone(),camera);if(q)particles.push({q,c:cssColor(o.material.color),size:o.material.size||.07})}return}
       if(!o.isMesh||!o.geometry?.attributes.position||Array.isArray(o.material))return;
       const mat=o.material;if(mat.visible===false||mat.opacity===0)return;
@@ -70,6 +71,7 @@ export function createSoftwareRenderer(T) {
       tri(tl,tr,bl,tl,{x:tr.x-tl.x,y:tr.y-tl.y},{x:bl.x-tl.x,y:bl.y-tl.y});
       tri(br,bl,tr,{x:tr.x+bl.x-br.x,y:tr.y+bl.y-br.y},{x:br.x-bl.x,y:br.y-bl.y},{x:br.x-tr.x,y:br.y-tr.y});
     }
+    ctx.globalAlpha=.85;ctx.lineWidth=2.4;ctx.lineCap='round';for(const {pts,c} of lines){ctx.strokeStyle=c;ctx.beginPath();let started=false;for(const q of pts){if(!q){started=false;continue}if(!started){ctx.moveTo(q.x,q.y);started=true}else ctx.lineTo(q.x,q.y)}ctx.stroke()}
     ctx.globalAlpha=.9;for(const {q,c,size} of particles){ctx.fillStyle=c;ctx.beginPath();ctx.arc(q.x,q.y,Math.max(1.05,Math.min(4,size*height/(2*Math.tan(camera.fov*Math.PI/360)*q.z))),0,Math.PI*2);ctx.fill()}
     ctx.globalAlpha=1;for(const {q,image,s} of sprites){const scale=height/(2*Math.tan(camera.fov*Math.PI/360)*q.z),w=s.x*scale,h=s.y*scale;ctx.drawImage(image,q.x-w/2,q.y-h/2,w,h)}
   }

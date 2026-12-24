@@ -1,5 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.4';
+import {createSoftwareRenderer} from './software.js?v=0.4.5';
+import {energyState} from './state.js?v=0.4.5';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -25,7 +26,7 @@ export function createVilla(host,selectRoom){
   living:{center:[6,0,-3.4],camera:[12,8.3,5.4]},
   bedroom:{center:[-7,0,2.4],camera:[-.9,7.3,8.7]},
   bath:{center:[-7,0,6.1],camera:[-2.8,7.4,11.8]},
-  garage:{center:[-7,0,-3.6],camera:[0,8.4,2.9]},
+  garage:{center:[-7.5,.4,-3.6],camera:[-2.5,6.6,2.4]},
   garden:{center:[3.7,0,5.1],camera:[17,12,16]},
   tech:{center:[-8.5,0,-.4],camera:[-1.6,7.5,5.5]}
  };
@@ -128,7 +129,38 @@ export function createVilla(host,selectRoom){
  box(-7,.5,7.66,2.6,.97,.56,wood,f);box(-7,1.04,7.66,2.65,.12,.65,white,f);box(-7,1.85,7.85,2.1,1.22,.04,metal,f);
  box(-9.39,.25,6.55,.97,.46,1.9,white,f);box(-9.39,.49,6.55,.78,.06,1.7,waterMat.clone(),f);
  box(-4.65,.025,6.6,1.17,.06,1.8,tileMat,f);box(-5.3,1.25,6.6,.055,2.45,1.8,glass,f,false);
- const car=group(f);car.position.set(-7.35,0,-4.0);box(0,.51,0,2.05,.63,3.9,charcoal,car);box(0,.99,-.12,1.75,.49,2.05,glass,car);for(const x of [-1,1])for(const z of [-1.25,1.25]){const wheel=cyl(x,.28,z,.34,.22,black,car);wheel.rotation.z=Math.PI/2}
+ // Original low-slung electric sports sedan, inspired by modern premium GT proportions.
+ const car=group(f);car.position.set(-7.35,0,-3.5);car.rotation.y=Math.PI/2; // nose toward the west-facing garage door
+ const carPaint=material('#738a9c',.28,{metalness:.65}),carGlass=material('#172837',.16,{metalness:.28}),tire=material('#111416',.9),alloy=material('#c5c9cb',.3,{metalness:.8});
+ const headlight=material('#d5efff',.25,{emissive:'#9fd9ff',emissiveIntensity:.75}),tail=material('#a51d27',.3,{emissive:'#ff293b',emissiveIntensity:.7});
+ function loft(rows,mat){
+   const verts=[],indices=[],n=8;
+   for(const [z,w,bottom,top] of rows){
+     const y=bottom+(top-bottom)*.45;
+     for(const [x,h] of [[-.76*w,bottom],[-w,y],[-.90*w,top-.10],[-.57*w,top],[.57*w,top],[.90*w,top-.10],[w,y],[.76*w,bottom]])verts.push(x,h,z);
+   }
+   for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=(j+1)*n+i,d=(j+1)*n+(i+1)%n;indices.push(a,c,b,b,c,d)}
+   for(let i=1;i<n-1;i++){indices.push(0,i,i+1);const o=(rows.length-1)*n;indices.push(o,o+i+1,o+i)}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();
+   const mesh=new T.Mesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;car.add(mesh);return mesh;
+ }
+ loft([[-2.25,.78,.27,.54],[-1.88,.97,.25,.71],[-1.18,.99,.25,.79],[-.35,1.01,.26,.81],[.65,1.01,.26,.82],[1.45,.98,.25,.82],[2.12,.87,.27,.69],[2.25,.71,.29,.55]],carPaint);
+ loft([[-1.11,.75,.70,.81],[-.50,.77,.75,1.18],[.15,.76,.76,1.30],[.68,.74,.77,1.25],[1.38,.69,.76,.85]],carGlass);
+ // Painted roof cap, window frames, side skirts, LED lights and sport wheels.
+ loft([[-.48,.61,1.13,1.20],[.10,.64,1.22,1.32],[.55,.61,1.16,1.26]],carPaint);
+ for(const x of [-.65,.65]){box(x,.59,-2.14,.42,.09,.16,headlight,car,false);box(x,.44,-2.19,.28,.10,.045,black,car,false);box(x,.72,2.12,.35,.06,.12,tail,car,false)}
+ box(0,.71,2.15,1.40,.065,.045,tail,car,false);
+ for(const x of [-1.0,1.0]){
+   box(x,.34,0,.065,.13,2.25,black,car,false);box(x,.84,-.63,.19,.12,.24,carPaint,car,false);
+   box(x,.68,.12,.024,.047,.31,alloy,car,false);
+   for(const z of [-1.45,1.42]){
+     const wheel=cyl(x,.37,z,.36,.25,tire,car,20);wheel.rotation.z=Math.PI/2;
+     const rim=cyl(x*1.135,.37,z,.25,.045,alloy,car,18);rim.rotation.z=Math.PI/2;
+     const hub=cyl(x*1.17,.37,z,.10,.05,metal,car,14);hub.rotation.z=Math.PI/2;
+     for(let i=0;i<5;i++){const a=i*Math.PI*2/5,sp=box(x*1.166,.37+Math.cos(a)*.14,z+Math.sin(a)*.14,.035,.20,.045,black,car,false);sp.rotation.x=a}
+   }
+ }
+ 
  box(-9.5,1.12,-.55,.45,1.62,.35,white,f);box(-8.85,1.12,-.55,.62,1.62,.35,white,f);signals.ev=box(-9.5,1.56,-.34,.19,.07,.03,material('#63ee9b',.5,{emissive:'#63ee9b',emissiveIntensity:2.2}),f,false);
  box(-8.1,.93,-.62,.37,1.7,.45,metal,f);signals.circulation=box(-8.1,1.25,-.375,.15,.07,.03,material('#ff9f4b',.4,{emissive:'#ff9f4b',emissiveIntensity:2}),f,false);
  // Pool, terrace seating and landscaping.
@@ -203,10 +235,20 @@ export function createVilla(host,selectRoom){
  function fillPoints(effect,fn){
    for(let j=0;j<effect.count;j++){const v=fn(j),k=j*3;effect.pos[k]=v[0];effect.pos[k+1]=v[1];effect.pos[k+2]=v[2]}effect.points.geometry.attributes.position.needsUpdate=true;
  }
- const acFlow=motionPoints(66,'#83ecff',.105),acMarker=marker('❄  CHŁODZENIE',8.4,3.15,-5.7,'#8deaff',2.6);
+ const acMarker=marker('❄  CHŁODZENIE',8.4,3.15,-5.7,'#b9fff0',2.6);
+ const airWaves=Array.from({length:5},(_,i)=>{
+   const geo=new T.BufferGeometry(),pos=new Float32Array(40*3);geo.setAttribute('position',new T.BufferAttribute(pos,3));
+   const line=new T.Line(geo,new T.LineBasicMaterial({color:i%2?'#b9fff0':'#47e2cf',depthTest:false,depthWrite:false,transparent:true,opacity:.85}));
+   line.frustumCulled=false;line.visible=false;scene.add(line);return {line,pos};
+ });
+ const solarFlow=motionPoints(36,'#ffdb68',.12),gridFlow=motionPoints(36,'#82dfff',.12);
+ const pvRoute=new T.CatmullRomCurve3([V(3,3.8,-4),V(1,4.3,-4),V(-3,4.4,-3.5)]),gridRoute=new T.CatmullRomCurve3([V(-14,.3,-1),V(-11,1.5,-2.1),V(-7,4.0,-3),V(-3,4.4,-3.5)]);
+ const energyPV=marker('☀  FOTOWOLTAIKA',3,4.5,-4,'#ffdb68',3.3),energyGrid=marker('ϟ  SIEĆ',-13,1.2,-1,'#82dfff',2.4),energyHome=marker('⌂  DOM',-3,4.8,-3.5,'#e3f3ff',2.5);
+ let power=null,solarPhase=0,gridPhase=0;
+
  const cwuFlow=motionPoints(50,'#ffb25d',.12),cwuMarker=marker('↻  CYRKULACJA CWU',-7,2.55,6.45,'#ffc079',3.2);
  const evFlow=motionPoints(40,'#8dff8d',.14),evMarker=marker('ϟ  ŁADOWANIE 3,7 kW',-7.35,3.75,-3.6,'#a8ff9b',4.3);
- const evRoute=[V(-9.5,.75,-.55),V(-9.3,.25,-.9),V(-9.05,.25,-3.2),V(-8.15,.62,-3.6)];
+ const evRoute=[V(-9.5,.75,-.55),V(-9.3,.25,-.9),V(-6.20,.25,-1.7),V(-6.0,.62,-2.54)];
  const cableCurve=new T.CatmullRomCurve3(evRoute),cable=new T.Mesh(new T.TubeGeometry(cableCurve,32,.045,6,false),material('#252d35'));scene.add(cable);cable.visible=false;
  const sprinklers=[];for(const [i,[x,z]] of [[-1,10],[6,10],[12,3]].entries()){
    const effect=motionPoints(180,'#bdeeff',.13),arr=Array.from({length:effect.count},(_,j)=>[j%12*Math.PI/6,rand(),1.7+rand()*1.7]);
@@ -223,15 +265,21 @@ export function createVilla(host,selectRoom){
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
  }
  const weather={day:{sky:'#a6c8df',light:3.3,ambient:2.5,color:'#ffffff'},evening:{sky:'#748398',light:2.0,ambient:1.55,color:'#ffd4a2'},night:{sky:'#131e2f',light:.12,ambient:.32,color:'#a0b7df'}};
- function update(s){state=s;const w=weather[s.time];scene.background.set(w.sky);scene.fog.color.set(w.sky);sun.intensity=w.light;sun.color.set(w.color);hemi.intensity=w.ambient;
-   for(const [id,a] of Object.entries(lamps)){const v=(s.values[id]||0)/100,c=s.colors[id]||a.c;a.mat.emissive.set(c);a.mat.emissiveIntensity=v*3.4;a.p.color.set(c);a.p.intensity=v*42}
-   for(const [p,m] of gardenSpots){const n=s.values['light.garden_trees']/100;p.intensity=n*24;m.emissiveIntensity=n*2.7}
-   for(const m of pathSpots)m.emissiveIntensity=s.values['light.garden_path']/100*3;
-   waterMat.color.set('#247b95').lerp(new T.Color(s.colors['light.garden_pool']||'#70caff'),s.values['light.garden_pool']/100*.55);waterMat.emissive.set(s.colors['light.garden_pool']||'#70caff');waterMat.emissiveIntensity=s.values['light.garden_pool']/100*.24;
+ function animateLights(s,k){const w=weather[s.time];scene.background.lerp(new T.Color(w.sky),k);scene.fog.color.copy(scene.background);sun.intensity=lerp(sun.intensity,w.light,k);sun.color.lerp(new T.Color(w.color),k);hemi.intensity=lerp(hemi.intensity,w.ambient,k);
+   for(const [id,a] of Object.entries(lamps)){const v=(s.values[id]||0)/100,c=s.colors[id]||a.c;a.mat.emissive.set(c);a.mat.emissiveIntensity=lerp(a.mat.emissiveIntensity,v*3.4,k);a.p.color.set(c);a.p.intensity=lerp(a.p.intensity,v*42,k)}
+   for(const [p,m] of gardenSpots){const n=s.values['light.garden_trees']/100;p.intensity=lerp(p.intensity,n*24,k);m.emissiveIntensity=lerp(m.emissiveIntensity,n*2.7,k)}
+   for(const m of pathSpots)m.emissiveIntensity=lerp(m.emissiveIntensity,s.values['light.garden_path']/100*3,k);
+   waterMat.color.set('#247b95').lerp(new T.Color(s.colors['light.garden_pool']||'#70caff'),s.values['light.garden_pool']/100*.55);waterMat.emissive.set(s.colors['light.garden_pool']||'#70caff');waterMat.emissiveIntensity=lerp(waterMat.emissiveIntensity,s.values['light.garden_pool']/100*.24,k);
+ }
+ function update(s){state=s;power=energyState(s);
    const showTV=!!s.values['switch.tv']&&mode==='living';
    tvFace.visible=showTV;syncTV(showTV);screenMat.emissiveIntensity=showTV?.25:0;
    for(const [k,o] of Object.entries(signals))o.visible=!!s.values['switch.'+k];
-   acFlow.points.visible=acMarker.visible=!!s.values['switch.ac']&&mode==='living';
+   acMarker.visible=!!s.values['switch.ac']&&mode==='living';
+   for(const wave of airWaves)wave.line.visible=acMarker.visible;
+   const energyView=s.room==='tech'&&mode==='home';
+   solarFlow.points.visible=energyView&&power.pv>.01;gridFlow.points.visible=energyView&&(power.gridIn+power.gridOut)>.01;
+   energyPV.visible=energyView&&s.tier===2;energyGrid.visible=energyHome.visible=energyView;
    cwuFlow.points.visible=cwuMarker.visible=!!s.values['switch.circulation']&&mode==='bath';
    const charge=!!s.values['switch.ev'],exterior=mode==='home'||mode==='garden';
    evFlow.points.visible=evMarker.visible=charge&&(mode==='garage'||exterior);
@@ -254,12 +302,21 @@ export function createVilla(host,selectRoom){
    const dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-dt*3);
    camera.position.lerp(desiredPos,smooth);look.lerp(target,smooth);camera.lookAt(look);
    if(state){
+     animateLights(state,smooth);
      for(const [id,b] of Object.entries(blinds)){const h=Math.max(.035,b.full*(1-state.values[id]/100));b.shade.scale.y=lerp(b.shade.scale.y,h,smooth);b.shade.position.y=b.base-b.shade.scale.y/2}
-     doors.garage.position.y=lerp(doors.garage.position.y,1.31+state.values['cover.garage']/100*2.4,smooth);
+     const gateHeight=Math.max(.035,1-state.values['cover.garage']/100);
+     doors.garage.scale.y=lerp(doors.garage.scale.y,gateHeight,smooth);doors.garage.position.y=2.61-1.30*doors.garage.scale.y;
      const mowing=!!state.values['switch.mower'];if(mowing&&!reduced){mow+=dt*.15;const lane=Math.floor(mow)%8,progress=mow%1;const x=lane%2?12-progress*18:-6+progress*18,z=8.4+lane*.64;mowPos.lerp(V(x,0,z),.12);mower.rotation.y=lane%2?-Math.PI/2:Math.PI/2}else{mowPos.lerp(V(13,0,10),smooth);mower.rotation.y=0}mower.position.copy(mowPos);
      const phase=reduced?0:clock;
      if(tvFace.visible&&tv.currentTime!==lastTvFrame){paintTV();lastTvFrame=tv.currentTime}
-     if(acFlow.points.visible)fillPoints(acFlow,j=>{const u=(j/66+phase*.6)%1;return [8.7+Math.sin(j*2.7)*(.3+u*.85),2.52-u*1.35,-6.37+u*2.7]});
+     if(acMarker.visible)airWaves.forEach(({line,pos},i)=>{
+       for(let j=0;j<40;j++){const u=j/39,k=j*3;pos[k]=8.7+(i-2)*(.12+u*.19)+Math.sin(u*9-phase*4+i*.35)*(.06+u*.12);pos[k+1]=2.48-u*1.38+Math.sin(u*10-phase*4+i*.25)*.065;pos[k+2]=-6.39+u*2.35;}
+       line.geometry.attributes.position.needsUpdate=true;
+     });
+     if(power){solarPhase+=dt*(.15+power.pv*.17);gridPhase+=dt*(.15+(power.gridIn+power.gridOut)*.17);
+       if(solarFlow.points.visible)fillPoints(solarFlow,j=>{const u=(j/36+solarPhase)%1,p=pvRoute.getPointAt(u);return [p.x,p.y,p.z]});
+       if(gridFlow.points.visible)fillPoints(gridFlow,j=>{let u=(j/36+gridPhase)%1;if(power.gridOut>0)u=1-u;const p=gridRoute.getPointAt(u);return [p.x,p.y,p.z]});
+     }
      if(cwuFlow.points.visible)fillPoints(cwuFlow,j=>{const a=(j/50+phase*.42)*Math.PI*2;return [-7+Math.cos(a)*1.25,1.3+Math.sin(a*2)*.22,6.45+Math.sin(a)*.95]});
      if(evFlow.points.visible)fillPoints(evFlow,j=>{const u=(j/40+phase*.45)%1;if(mode==='garage'){const p=cableCurve.getPointAt(u);return [p.x,p.y+.065,p.z]}return [-7.35+Math.cos(u*Math.PI*2)*1.15,3.55+Math.sin(u*Math.PI)*.65,-3.6+Math.sin(u*Math.PI*2)*1.6]});
      sprinklers.forEach(s=>{if(s.points.visible)fillPoints(s,j=>{const [a,p,r]=s.arr[j],u=(p+phase*.85)%1;return [s.x+Math.cos(a+phase*.18)*r*u,.15+Math.sin(u*Math.PI)*1.65,s.z+Math.sin(a+phase*.18)*r*u]})});

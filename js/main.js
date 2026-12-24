@@ -53,7 +53,7 @@ function show(title){
 }
 $('#close').onclick=()=>modal.close();
 $('dialog a').onclick=()=>modal.close();
-function demo(){location.href='demo/?v=0.4.4';}
+function demo(){location.href='demo/?v=0.4.5';}
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=demo);
 function add(parent,tag,text){
   const el=document.createElement(tag);

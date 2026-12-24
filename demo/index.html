@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Villa 190 — DA⚡LU VOLT | Demo</title>
 <meta name="description" content="Przetestuj trzy warianty inteligentnego domu DA LU VOLT w interaktywnym modelu 3D.">
-<link rel="stylesheet" href="style.css?v=0.4.4">
-<script type="module" src="app.js?v=0.4.4"></script>
+<link rel="stylesheet" href="style.css?v=0.4.5">
+<script type="module" src="app.js?v=0.4.5"></script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../?v=0.4.4"><img src="../images/logo.webp" alt="DA LU VOLT"></a>
+  <a class="brand" href="../?v=0.4.5"><img src="../images/logo.webp" alt="DA LU VOLT"></a>
   <div class="top-title"><h1>Smart Villa 190</h1><p>Interaktywny dom demonstracyjny</p></div>
   <div class="packages" aria-label="Wybierz wariant inteligentnego domu">
     <button data-package="0" aria-pressed="false">Essential</button>
     <button data-package="1" aria-pressed="false">Comfort</button>
     <button data-package="2" aria-pressed="true">Exclusive</button>
   </div>
-  <a class="back" href="../?v=0.4.4#oferta">← Oferta</a>
+  <a class="back" href="../?v=0.4.5#oferta">← Oferta</a>
 </header>
 <main class="workspace">
   <section class="viewer" aria-label="Interaktywny model domu">
@@ -38,17 +38,24 @@
     </div>
     <p class="model-note">Model koncepcyjny 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić widok całego domu.</p>
     </div>
+    <div id="energy-flow" class="energy-flow" aria-label="Symulowany przepływ energii">
+      <div class="flow-metric solar"><span>☀ PV</span><strong id="flow-pv">0,0 kW</strong></div>
+      <span class="flow-stream solar-stream" id="solar-stream" aria-hidden="true"></span>
+      <div class="flow-metric house"><span>⌂ Dom</span><strong id="flow-home">0,0 kW</strong></div>
+      <span class="flow-stream grid-stream" id="grid-stream" aria-hidden="true"></span>
+      <div class="flow-metric grid-power"><span id="grid-label">Pobór z sieci</span><strong id="flow-grid">0,0 kW</strong></div>
+    </div>
     <section class="scene-section" aria-label="Sceny domu"><h3>Sceny</h3><div id="scenes" class="scenes"></div></section>
   </section>
   <aside class="panel" aria-label="Panel sterowania domem">
-    <div class="panel-head"><div class="panel-icon" aria-hidden="true">⌂</div><div><h2>Dom</h2><p id="panel-name">Panel symulacji</p></div><span class="version">v0.4.4</span></div>
+    <div class="panel-head"><div class="panel-icon" aria-hidden="true">⌂</div><div><h2>Dom</h2><p id="panel-name">Panel symulacji</p></div><span class="version">v0.4.5</span></div>
     <nav id="rooms" class="rooms" aria-label="Pomieszczenia"></nav>
     <div class="device-head"><div><h3 id="room-heading">Cały dom</h3><small id="device-count"></small></div><div class="device-actions"><button id="panel-mode" class="text-btn" hidden>Panel prosty</button><button id="reset" class="text-btn">Resetuj</button></div></div>
     <div class="device-scroll">
     <div id="devices"></div>
     <div id="energy" hidden></div>
     <div id="locked"></div>
-    <div class="panel-foot"><p>Symulacja — nie steruje rzeczywistymi urządzeniami.</p><a href="../?v=0.4.4#kontakt">Porozmawiajmy o Twoim domu ↗</a></div>
+    <div class="panel-foot"><p>Symulacja — nie steruje rzeczywistymi urządzeniami.</p><a href="../?v=0.4.5#kontakt">Porozmawiajmy o Twoim domu ↗</a></div>
     </div>
   </aside>
 </main>

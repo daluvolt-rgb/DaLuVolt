@@ -1,5 +1,11 @@
 # Historia wersji
 
+## v0.4.5 — 2026-12-24
+- Ulepszono sportowy model samochodu elektrycznego i jego ustawienie przodem do bramy; brama nie wysuwa się ponad dach.
+- Klimatyzacja ma oryginalną kartę HA z trybem chłodzenia i nastawą temperatury oraz animowane fale powietrza.
+- Dodano bieżącą symulację poboru i produkcji PV, przepływy z sieci i do sieci (prędkość zależna od mocy), z uwzględnieniem nastaw i urządzeń.
+- Zostawiono trzy sceny: Idę spać, Kino / TV (LED 50%) i Wychodzę. Najpierw zmienia się kamera, następnie urządzenia; oświetlenie i rolety przechodzą płynnie.
+
 ## v0.4.4 — 2026-12-24
 - Telewizor wyświetla istniejący film DaLuVolt bez dźwięku (także w rendererze Canvas2D), dodano czytelne animacje klimatyzacji, cyrkulacji CWU i ładowania samochodu.
 - Widok całego domu ma wyłącznie funkcje zewnętrzne; usunięto ekspres i deszcz.

@@ -49,3 +49,14 @@
  .device-scroll{flex:1;padding-bottom:12px}
 }
 @media(max-width:850px) and (max-height:560px){body{height:auto;overflow:auto}.workspace{display:block}.viewer{height:260px;position:sticky;top:0;z-index:3}.panel{overflow:visible}.device-scroll{overflow:visible}.viewer-stage{min-height:145px}}
+
+.viewer .scenes{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,520px)}
+.energy-flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(20px,.42fr) minmax(0,1fr) minmax(20px,.42fr) minmax(0,1fr);align-items:center;gap:5px;background:#11171e;flex:none;padding:7px 15px;border-top:1px solid #ffffff20}
+.flow-metric{display:flex;flex-direction:column;text-align:center;min-width:0;gap:1px}
+.flow-metric span{font-size:10px;color:#b9c4ce;white-space:nowrap}.flow-metric strong{font-size:15px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow-metric.solar strong{color:#ffdc74}.flow-metric.grid-power strong{color:#8ed8ff}.flow-metric.house strong{color:#fafafa}
+.flow-stream{height:5px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 7px,currentColor 7px 16px,transparent 16px 21px);background-size:21px 5px;animation:powerFlow var(--speed,1s) linear infinite;color:#ffcb54}
+.flow-stream.grid-stream{color:#6dd4ff;animation-direction:reverse}.flow-stream.grid-stream.reverse{animation-direction:normal;color:#82e8ab}.flow-stream.inactive{opacity:.13;animation:none}
+@keyframes powerFlow{from{background-position:0 0}to{background-position:21px 0}}
+@media(max-width:850px){.energy-flow{padding:4px 8px;gap:3px}.flow-metric span{font-size:10px}.flow-metric strong{font-size:12px}.viewer .scenes{width:100%}.viewer .scenes button{min-height:31px}}
+@media(prefers-reduced-motion:reduce){.flow-stream{animation:none}}

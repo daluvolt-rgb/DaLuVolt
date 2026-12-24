@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.4';
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices,energyState} from './state.js?v=0.4.5';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -8,7 +8,7 @@ const valueLabel=(d,v)=>d.kind==='climate'?v.toFixed(1)+' °C nastawa':d.kind===
 function selectRoom(id){if(!ROOMS.some(r=>r.id===id))return;state.room=id;render();$('.device-scroll').scrollTop=0;model?.focus(id==='tech'?'home':id)}
 function announceDevice(d,v){status(d.name+' · '+valueLabel(d,v))}
 function change(id,v,source='native'){
- const d=BY_ID[id];if(!d)return;
+ const d=BY_ID[id];if(!d)return;clearTimeout(sceneTimer);
  if(!setValue(state,id,v)){status('Funkcja niedostępna w tym pakiecie');if(source!=='ha')syncHA();refreshValues();return}
  state.scene=null;announceDevice(d,state.values[id]);refreshValues();model?.update(state);
  // Interlocks may turn other entities off. Synchronize only after the backend's event.
@@ -16,24 +16,31 @@ function change(id,v,source='native'){
 }
 function reset(){clearTimeout(sceneTimer);const tier=state.tier;state=createState(tier);status('Demo zresetowane');render();model?.focus('home',true);syncHA()}
 function scene(id){
- clearTimeout(sceneTimer);if(!runScene(state,id))return;
- status('Scena: '+SCENES.find(s=>s.id===id).name);render();model?.focus(state.room==='tech'?'home':state.room);syncHA();
- if(id==='morning'){sceneTimer=setTimeout(()=>{if(state.scene==='morning'){selectRoom('kitchen');status('Pobudka · rolety i cyrkulacja CWU, zależnie od pakietu')}},2400)}
+ clearTimeout(sceneTimer);const sc=SCENES.find(s=>s.id===id);if(!sc)return;
+ // Frame the scene before applying its device changes, so the transitions are visible.
+ state.scene=id;state.room=sc.room;setTime(state,sc.time);status('Scena: '+sc.name+' · zmiana widoku');
+ render();$('.device-scroll').scrollTop=0;model?.focus(sc.room);
+ sceneTimer=setTimeout(()=>{if(state.scene!==id)return;runScene(state,id);render();syncHA();
+ status(id==='sleep'?'Idę spać · rolety, światła i ogród':id==='cinema'?'Kino · rolety, LED 50%, TV':'Wychodzę · dom w trybie oszczędnym');},matchMedia('(prefers-reduced-motion: reduce)').matches?0:900);
 }
 function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 function hexColor(rgb){return '#'+rgb.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')}
 function haEntity(d){
  let v=state.values[d.id],attributes={friendly_name:d.name},sv=v?'on':'off';
  if(d.kind==='light'){attributes={...attributes,brightness:Math.round(v*2.55),supported_color_modes:d.color?['rgb']:['brightness'],color_mode:d.color?'rgb':'brightness',...(d.color?{rgb_color:rgb(state.colors[d.id])}:{})}}
- else if(d.kind==='climate'){sv='heat';attributes={...attributes,temperature:v,current_temperature:21.0,min_temp:d.min,max_temp:d.max,target_temp_step:d.step,hvac_modes:['heat'],hvac_action:v>21?'heating':'idle',supported_features:1}}
+ else if(d.kind==='climate'){
+ const ac=d.id==='climate.ac';sv=ac?(state.values['switch.ac']?'cool':'off'):'heat';
+ attributes={...attributes,temperature:v,current_temperature:ac?25:21,min_temp:d.min,max_temp:d.max,target_temp_step:d.step,hvac_modes:ac?['off','cool']:['heat'],hvac_action:ac?(sv==='cool'?'cooling':'off'):(v>21?'heating':'idle'),supported_features:ac?385:1}
+ }
  else if(d.kind==='cover'){sv=v?'open':'closed';attributes={...attributes,current_position:v,supported_features:15,device_class:d.id==='cover.garage'?'garage':'blind'}}
  return {entity_id:d.id,state:sv,attributes,area_id:d.room};
 }
-function syncHA(){if(haReady&&provider){provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity)}}
+function syncHA(){if(haReady&&provider){provider.entities=DEVICES.filter(d=>!d.internal&&d.tier<=state.tier).map(haEntity)}}
 function consumeHA(e){
  const states=e.detail?.states;if(!states||e.currentTarget!==provider)return;
  let changes=[];
- for(const d of DEVICES){if(d.tier>state.tier)continue;const s=states[d.id];if(!s)continue;
+ for(const d of DEVICES){if(d.internal||d.tier>state.tier)continue;const s=states[d.id];if(!s)continue;
+ if(d.id==='climate.ac'){const on=s.state==='cool'?1:0;if(on!==state.values['switch.ac'])changes.push(['switch.ac',on]);}
  let v=d.kind==='climate'?(s.attributes.temperature??state.values[d.id]):d.kind==='light'?(s.state==='on'?Math.round((s.attributes.brightness??255)/2.55):0):d.kind==='cover'?(s.state==='closed'?0:(s.attributes.current_position??100)):s.state==='on'?1:0;
  if(v!==state.values[d.id])changes.push([d.id,v]);
  if(d.color&&s.attributes.rgb_color){const c=hexColor(s.attributes.rgb_color);if(c!==state.colors[d.id]){state.colors[d.id]=c;model?.update(state)}}
@@ -44,20 +51,22 @@ function consumeHA(e){
  if(changes.some(([id])=>id==='switch.mower'||id.startsWith('switch.irrigation')))syncHA();
 }
 function cardConfig(d){
- return {type:'tile',entity:d.id,name:deviceName(d),vertical:false,tap_action:{action:d.kind==='switch'?'toggle':'more-info'},icon_tap_action:{action:['cover','climate'].includes(d.kind)?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:d.kind==='climate'?{features:[{type:'target-temperature'}]}:{})}
+ return {type:'tile',entity:d.id,name:deviceName(d),vertical:false,tap_action:{action:d.kind==='switch'?'toggle':'more-info'},icon_tap_action:{action:['cover','climate'].includes(d.kind)?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:d.kind==='climate'?{features:[...(d.id==='climate.ac'?[{type:'climate-hvac-modes',hvac_modes:['off','cool']}]:[]),{type:'target-temperature'}]}:{})}
 }
 function renderHA(list,container){
- provider=el('ha-embed-provider');provider.setAttribute('color-scheme','dark');provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity);provider.addEventListener('states-changed',consumeHA);
+ provider=el('ha-embed-provider');provider.setAttribute('color-scheme','dark');provider.entities=DEVICES.filter(d=>!d.internal&&d.tier<=state.tier).map(haEntity);provider.addEventListener('states-changed',consumeHA);
  for(const d of list){const card=el('ha-embed-card');card.config=cardConfig(d);provider.append(card)}
  container.append(provider);
 }
 function temperatureDevice(d){
- const card=el('div','device');card.dataset.device=d.id;card.append(el('div','device-name',deviceName(d)));
+ const card=el('div','device');card.dataset.device=d.id;const title=el('div','device-row');title.append(el('div','device-name',deviceName(d)));
+ if(d.id==='climate.ac'){const toggle=el('button','toggle');toggle.setAttribute('aria-label','Klimatyzacja');toggle.setAttribute('aria-pressed',String(!!state.values['switch.ac']));toggle.onclick=()=>change('switch.ac',state.values['switch.ac']?0:1);title.append(toggle)}
+ card.append(title);
  const controls=el('div','temperature-controls');
  const down=el('button','','−'),up=el('button','','+'),out=el('output','',state.values[d.id].toFixed(1)+' °C');
  down.setAttribute('aria-label','Zmniejsz temperaturę');up.setAttribute('aria-label','Zwiększ temperaturę');
  down.onclick=()=>change(d.id,state.values[d.id]-d.step);up.onclick=()=>change(d.id,state.values[d.id]+d.step);
- controls.append(down,out,up);card.append(controls,el('p','temperature-note','Temperatura w domu: 21,0 °C · nastawa ogrzewania'));return card;
+ controls.append(down,out,up);card.append(controls,el('p','temperature-note',d.id==='climate.ac'?'Temperatura w salonie: 25,0 °C · nastawa chłodzenia':'Temperatura w domu: 21,0 °C · nastawa ogrzewania'));return card;
 }
 function nativeDevice(d){
  if(d.kind==='climate')return temperatureDevice(d);
@@ -69,14 +78,19 @@ function nativeDevice(d){
  }return card;
 }
 function renderEnergy(){
- const a=$('#energy');a.hidden=state.room!=='tech'||state.tier!==2;if(a.hidden)return;
- const pv=state.time==='day'?5.2:state.time==='evening'?.8:0,load=1.1+Object.entries(state.values).filter(([id])=>id.startsWith('light.')).reduce((n,[,v])=>n+v/100*.08,0)+(state.values['switch.ev']?3.7:0)+(state.values['switch.ac']?.8:0);
- const net=pv-load;
- const metrics=[['Fotowoltaika',pv],['Dom',load],['Sieć (oddawanie + / pobór −)',net]];
- a.replaceChildren(el('h4','energy-title','Przepływ energii · symulacja'));const grid=el('div','energy-metrics');for(const [k,v] of metrics){const b=el('div','',k);b.append(el('b','',v.toFixed(1)+' kW'));grid.append(b)}a.append(grid)
+ const e=energyState(state),a=$('#energy'),strip=$('#energy-flow');
+ const kw=v=>v.toFixed(1).replace('.',',')+' kW';
+ function stream(id,power,reverse=false){const bar=$(id);bar.classList.toggle('inactive',power<.01);bar.classList.toggle('reverse',reverse);bar.style.setProperty('--speed',Math.max(.22,2.4/(.35+power)).toFixed(2)+'s');}
+ strip.hidden=!['home','tech','living','garage'].includes(state.room);
+ $('#flow-pv').textContent=kw(e.pv);$('#flow-home').textContent=kw(e.load);$('#flow-grid').textContent=kw(e.gridIn||e.gridOut);
+ $('#grid-label').textContent=e.gridOut>0?'Oddawanie':'Pobór z sieci';
+ stream('#solar-stream',e.pv);stream('#grid-stream',e.gridIn||e.gridOut,e.gridOut>0);
+ a.hidden=state.room!=='tech';if(a.hidden)return;
+ const metrics=[['Fotowoltaika',e.pv],['Zużycie domu',e.load],['Pobór z sieci',e.gridIn],['Oddawanie do sieci',e.gridOut],['Klimatyzacja',e.ac],['Ogrzewanie',e.heat],['Ładowanie samochodu',e.ev],['Oświetlenie',e.lights]];
+ a.replaceChildren(el('h4','energy-title','Przepływ energii · symulacja'));const grid=el('div','energy-metrics');for(const [k,v] of metrics){const b=el('div','',k);b.append(el('b','',kw(v)));grid.append(b)}a.append(grid)
 }
 function refreshValues(){
- $$('.device').forEach(card=>{const d=BY_ID[card.dataset.device],v=state.values[d.id];if(d.kind==='climate'){card.querySelector('output').textContent=v.toFixed(1)+' °C';return}card.querySelector('.value-label').textContent=valueLabel(d,v);card.querySelector('.toggle').setAttribute('aria-pressed',String(!!v));const r=card.querySelector('input[type=range]');if(r)r.value=v;const o=card.querySelector('output');if(o)o.textContent=v+'%'});
+ $$('.device').forEach(card=>{const d=BY_ID[card.dataset.device],v=state.values[d.id];if(d.kind==='climate'){card.querySelector('output').textContent=v.toFixed(1)+' °C';if(d.id==='climate.ac')card.querySelector('.toggle').setAttribute('aria-pressed',String(!!state.values['switch.ac']));return}card.querySelector('.value-label').textContent=valueLabel(d,v);card.querySelector('.toggle').setAttribute('aria-pressed',String(!!v));const r=card.querySelector('input[type=range]');if(r)r.value=v;const o=card.querySelector('output');if(o)o.textContent=v+'%'});
  $$('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===state.scene)));
  renderEnergy();
 }
@@ -105,4 +119,4 @@ render();
 const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
 script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
 script.onerror=()=>{haReady=false;render()};document.head.append(script);
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.4');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.5');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Uproszczony renderer 3D · kliknij pomieszczenie lub użyj panelu · przeciągnij, aby obrócić dom.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

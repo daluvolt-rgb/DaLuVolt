@@ -14,7 +14,8 @@ export const DEVICES=[
  D('light.living_led','living','LED przy telewizorze','light',0,30,{color:'#62a5ff'}),
  D('cover.living','living','Rolety salonu','cover',1,80),
  D('switch.tv','living','Telewizor','switch',0,0),
- D('switch.ac','living','Klimatyzacja','switch',1,0),
+ D('switch.ac','living','Klimatyzacja','switch',1,0,{internal:true}),
+ D('climate.ac','living','Klimatyzacja','climate',1,23,{min:16,max:30,step:.5}),
  D('light.bedroom_main','bedroom','Światło centralne','light',0,40),
  D('light.bedroom_led','bedroom','LED przy łóżku','light',0,25,{color:'#ffbe82'}),
  D('cover.bedroom','bedroom','Roleta sypialni','cover',1,70),
@@ -35,9 +36,9 @@ export const DEVICES=[
 ];
 export const BY_ID=Object.fromEntries(DEVICES.map(d=>[d.id,d]));
 export const SCENES=[
- {id:'morning',name:'Pobudka',icon:'☀'}, {id:'cinema',name:'Kino / TV',icon:'▣'},
- {id:'sleep',name:'Idę spać',icon:'☾'}, {id:'away',name:'Wychodzę',icon:'↗'},
- {id:'terrace',name:'Taras',icon:'☼',tier:2}, {id:'return',name:'Wracam',icon:'⌂'}
+ {id:'sleep',name:'Idę spać',icon:'☾',room:'home',time:'night'},
+ {id:'cinema',name:'Kino / TV',icon:'▣',room:'living',time:'evening'},
+ {id:'away',name:'Wychodzę',icon:'↗',room:'home',time:'day'}
 ];
 export const TIMES={day:'08:00 · Dzień',evening:'17:30 · Wieczór',night:'23:00 · Noc'};
 export function createState(tier=2){return {tier,room:'home',time:'evening',scene:null,values:Object.fromEntries(DEVICES.map(d=>[d.id,d.tier<=tier?d.initial:0])),colors:Object.fromEntries(DEVICES.filter(d=>d.color).map(d=>[d.id,d.color]))}}
@@ -51,7 +52,7 @@ export function setValue(state,id,val){
 }
 export function setTier(state,tier){
  const oldTier=state.tier;state.tier=tier;for(const d of DEVICES){if(d.tier>tier)state.values[d.id]=0;else if(d.kind==='climate'&&d.tier>oldTier)state.values[d.id]=d.initial;}
- if(state.scene==='terrace'&&tier<2)state.scene=null;
+
 }
 export function setTime(state,time){if(!TIMES[time])return;state.time=time;}
 export function runScene(state,id){
@@ -62,16 +63,25 @@ export function runScene(state,id){
  const garden=v=>DEVICES.filter(d=>d.kind==='light'&&d.room==='garden').forEach(d=>set(d.id,v));
  state.scene=id;
  switch(id){
- case 'morning':setTime(state,'day');state.room='bedroom';lights(0);set('light.kitchen_led',55);set('light.bedroom_main',25);blinds(100);set('switch.circulation',1);set('switch.tv',0);set('switch.alarm',0);garden(0);break;
- case 'cinema':setTime(state,'evening');state.room='living';set('light.living_main',0);set('light.living_led',20);set('cover.living',0);set('switch.tv',1);break;
- case 'sleep':setTime(state,'night');state.room='home';lights(0);blinds(0);garden(60);set('switch.tv',0);set('switch.circulation',0);set('switch.alarm',1);break;
- case 'away':setTime(state,'day');state.room='home';lights(0);garden(0);set('switch.tv',0);set('switch.circulation',0);set('climate.heating',18);set('switch.alarm',1);set('cover.garage',0);break;
- case 'terrace':setTime(state,'night');state.room='garden';garden(90);set('light.living_led',30);break;
- case 'return':setTime(state,'evening');state.room='home';set('light.living_main',70);set('light.kitchen_main',60);garden(70);set('climate.heating',22);set('switch.alarm',0);set('cover.garage',100);break;
+ case 'cinema':setTime(state,'evening');state.room='living';set('light.living_main',0);set('light.living_led',50);set('cover.living',0);set('switch.tv',1);break;
+ case 'sleep':setTime(state,'night');state.room='home';lights(0);blinds(0);garden(65);set('switch.tv',0);set('switch.ac',0);set('switch.circulation',0);set('switch.alarm',1);set('cover.garage',0);break;
+ case 'away':setTime(state,'day');state.room='home';lights(0);blinds(0);garden(0);set('switch.tv',0);set('switch.ac',0);set('switch.circulation',0);set('climate.heating',18);set('switch.alarm',1);set('cover.garage',0);break;
  }
  return true;
 }
 export function roomDevices(state){
  if(state.room==='home')return DEVICES.filter(d=>['light.garden_trees','light.garden_pool','light.garden_path','cover.garage','switch.irrigation1','switch.irrigation2','switch.irrigation3','switch.mower'].includes(d.id));
- return DEVICES.filter(d=>d.room===state.room||(state.room==='garage'&&d.id==='switch.ev'));
+ return DEVICES.filter(d=>!d.internal&&(d.room===state.room||(state.room==='garage'&&d.id==='switch.ev')));
+}
+
+// Illustrative instantaneous electrical power (kW), not actual meter readings.
+export function energyState(s){
+ const v=s.values,pv=s.tier===2?(s.time==='day'?5.2:s.time==='evening'?.8:0):0;
+ const base=.35,lights=DEVICES.filter(d=>d.kind==='light').reduce((n,d)=>n+(v[d.id]||0)/100*(d.room==='garden'?.085:.045),0);
+ const ac=v['switch.ac']?.30+Math.max(0,25-v['climate.ac'])*.16:0;
+ const heat=s.tier>=1?Math.max(0,(v['climate.heating']-21)*.48):0;
+ const ev=v['switch.ev']?3.7:0,tv=v['switch.tv']?.12:0,cwu=v['switch.circulation']?.045:0;
+ const garden=(v['switch.mower']?.08:0)+(['switch.irrigation1','switch.irrigation2','switch.irrigation3'].some(id=>v[id])?.42:0);
+ const load=base+lights+ac+heat+ev+tv+cwu+garden,usedPV=Math.min(pv,load),gridIn=Math.max(0,load-pv),gridOut=Math.max(0,pv-load);
+ return {pv,load,usedPV,gridIn,gridOut,ac,heat,ev,lights};
 }
