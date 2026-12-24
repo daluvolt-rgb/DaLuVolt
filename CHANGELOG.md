@@ -1,5 +1,10 @@
 # Historia wersji
 
+## v0.4.0 — 2026-12-24
+- Dodano pierwszą wersję samodzielnego demo Smart Villa 190: model koncepcyjny 3D, przełącznik pakietów, pomieszczenia, sceny dnia/nocy, ogród i symulacja energii.
+- Oryginalne osadzane karty Home Assistant z symulowanym backendem, panel DaLuVolt jako alternatywa oraz blokady funkcji w zależności od pakietu i pogody.
+- Wszystkie trzy przyciski demo otwierają nową aplikację; film, oferta i formularz zachowane. Dodano dokumentację kolejnych etapów.
+
 ## v0.3.5 — 2026-12-24
 - Uproszczono ofertę do trzech produktów: Essential, Comfort i Exclusive (połączono Advanced i Exclusive).
 - Wyróżniono Comfort jako rekomendowany złotą ramką; dostosowano opisy, porównanie i układ kart, zachowując oddzielny kafelek Demo.

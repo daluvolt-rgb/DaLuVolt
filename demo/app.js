@@ -1,0 +1,94 @@
+import {PACKAGES,ROOMS,DEVICES,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,runScene,roomDevices} from './state.js?v=0.4.0';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state=createState(), model=null, haReady=false, haAvailable=false, provider=null, sceneTimer=null;
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const status=t=>$('#scene-status').textContent=t;
+const valueLabel=(d,v)=>d.kind==='switch'?(v?'Włączone':'Wyłączone'):d.kind==='cover'?v+'% otwarcia':v?v+'% jasności':'Wyłączone';
+function selectRoom(id){if(!ROOMS.some(r=>r.id===id))return;state.room=id;render();model?.focus(id)}
+function announceDevice(d,v){status(d.name+' · '+valueLabel(d,v))}
+function change(id,v,source='native'){
+ const d=BY_ID[id];if(!d)return;
+ if(!setValue(state,id,v)){status(state.time==='rain'?'Deszcz — urządzenie ogrodowe zablokowane':state.values['switch.mower']?'Robot kosi — nawadnianie zablokowane':'Funkcja niedostępna w tym pakiecie');syncHA();refreshValues();return}
+ state.scene=null;announceDevice(d,state.values[id]);refreshValues();model?.update(state);
+ // Interlocks may turn other entities off. Synchronize only after the backend's event.
+ if(source!=='ha'||id==='switch.mower'||id.startsWith('switch.irrigation'))syncHA();
+}
+function reset(){clearTimeout(sceneTimer);const tier=state.tier;state=createState(tier);status('Demo zresetowane');render();model?.focus('home',true);syncHA()}
+function scene(id){
+ clearTimeout(sceneTimer);if(!runScene(state,id))return;
+ status('Scena: '+SCENES.find(s=>s.id===id).name);render();model?.focus(state.room);syncHA();
+ if(id==='morning'){sceneTimer=setTimeout(()=>{if(state.scene==='morning'){selectRoom('kitchen');status('Pobudka · kawa i cyrkulacja CWU, zależnie od pakietu')}},2400)}
+}
+function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
+function hexColor(rgb){return '#'+rgb.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')}
+function haEntity(d){
+ let v=state.values[d.id],attributes={friendly_name:d.name},sv=v?'on':'off';
+ if(d.kind==='light'){attributes={...attributes,brightness:Math.round(v*2.55),supported_color_modes:d.color?['rgb']:['brightness'],color_mode:d.color?'rgb':'brightness',...(d.color?{rgb_color:rgb(state.colors[d.id])}:{})}}
+ else if(d.kind==='cover'){sv=v?'open':'closed';attributes={...attributes,current_position:v,supported_features:15,device_class:d.id==='cover.garage'?'garage':'blind'}}
+ return {entity_id:d.id,state:sv,attributes,area_id:d.room};
+}
+function syncHA(){if(haReady&&provider){provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity)}}
+function consumeHA(e){
+ const states=e.detail?.states;if(!states)return;
+ let changes=[];
+ for(const d of DEVICES){if(d.tier>state.tier)continue;const s=states[d.id];if(!s)continue;
+ let v=d.kind==='light'?(s.state==='on'?Math.round((s.attributes.brightness??255)/2.55):0):d.kind==='cover'?(s.state==='closed'?0:(s.attributes.current_position??100)):s.state==='on'?1:0;
+ if(v!==state.values[d.id])changes.push([d.id,v]);
+ if(d.color&&s.attributes.rgb_color){const c=hexColor(s.attributes.rgb_color);if(c!==state.colors[d.id]){state.colors[d.id]=c;model?.update(state)}}
+ }
+ changes.forEach(([id,v])=>change(id,v,'ha'));
+}
+function cardConfig(d){
+ return {type:'tile',entity:d.id,name:d.name,vertical:false,tap_action:{action:'more-info'},icon_tap_action:{action:d.kind==='cover'?'more-info':'toggle'},...(d.kind==='light'?{features:[{type:'light-brightness'}]}:d.kind==='cover'?{features:[{type:'cover-position'}]}:{})}
+}
+function renderHA(list,container){
+ provider=el('ha-embed-provider');provider.setAttribute('color-scheme','dark');provider.entities=DEVICES.filter(d=>d.tier<=state.tier).map(haEntity);provider.addEventListener('states-changed',consumeHA);
+ for(const d of list){const card=el('ha-embed-card');card.config=cardConfig(d);provider.append(card)}
+ container.append(provider);
+}
+function nativeDevice(d){
+ const card=el('div','device');card.dataset.device=d.id;const row=el('div','device-row'),name=el('div','device-name');name.append(el('b','',d.name),el('small','value-label',valueLabel(d,state.values[d.id])));row.append(name);
+ const toggle=el('button','toggle');toggle.type='button';toggle.setAttribute('aria-label',d.name);toggle.setAttribute('aria-pressed',String(!!state.values[d.id]));toggle.addEventListener('click',()=>change(d.id,state.values[d.id]?0:d.kind==='switch'?1:100));row.append(toggle);card.append(row);
+ if(d.kind!=='switch'){
+ const rr=el('div','range-row'),range=el('input');range.type='range';range.min='0';range.max='100';range.value=state.values[d.id];range.setAttribute('aria-label',d.name+(d.kind==='cover'?' — otwarcie':' — jasność'));range.addEventListener('input',()=>change(d.id,range.value));rr.append(range);const out=el('output','',state.values[d.id]+'%');rr.append(out);
+ if(d.color){const c=el('input');c.type='color';c.value=state.colors[d.id];c.setAttribute('aria-label',d.name+' — kolor');c.addEventListener('input',()=>{state.colors[d.id]=c.value;state.scene=null;status(d.name+' · zmiana koloru');model?.update(state);syncHA()});rr.append(c)}card.append(rr);
+ }return card;
+}
+function renderEnergy(){
+ const a=$('#energy');a.hidden=state.room!=='tech'||state.tier!==2;if(a.hidden)return;
+ const pv=state.time==='day'?5.2:state.time==='rain'?1.1:state.time==='evening'?.8:0,load=1.1+Object.entries(state.values).filter(([id])=>id.startsWith('light.')).reduce((n,[,v])=>n+v/100*.08,0)+(state.values['switch.ev']?3.7:0)+(state.values['switch.ac']?.8:0);
+ const net=pv-load,battery=state.values['switch.pv_eco']?Math.min(2.4,Math.max(0,net)):0;
+ const metrics=[['Fotowoltaika',pv],['Dom',load],['Ładowanie magazynu',battery],['Sieć (oddawanie + / pobór −)',net-battery]];
+ a.replaceChildren(el('h4','energy-title','Przepływ energii · symulacja'));const grid=el('div','energy-metrics');for(const [k,v] of metrics){const b=el('div','',k);b.append(el('b','',v.toFixed(1)+' kW'));grid.append(b)}a.append(grid)
+}
+function refreshValues(){
+ $$('.device').forEach(card=>{const d=BY_ID[card.dataset.device],v=state.values[d.id];card.querySelector('.value-label').textContent=valueLabel(d,v);card.querySelector('.toggle').setAttribute('aria-pressed',String(!!v));const r=card.querySelector('input[type=range]');if(r)r.value=v;const o=card.querySelector('output');if(o)o.textContent=v+'%'});
+ $$('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===state.scene)));
+ renderEnergy();
+}
+function render(){
+ $$('[data-package]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.package)===state.tier)));
+ $$('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===state.time)));
+ const room=ROOMS.find(r=>r.id===state.room);$('#view-name').textContent=state.room==='home'?'Cała posesja':room.name;$('#view-time').textContent=TIMES[state.time];$('#room-heading').textContent=room.name;
+ $('#rooms').replaceChildren();for(const r of ROOMS){const b=el('button','',r.icon+' '+r.name);b.setAttribute('aria-pressed',String(r.id===state.room));b.addEventListener('click',()=>{clearTimeout(sceneTimer);selectRoom(r.id)});$('#rooms').append(b)}
+ $('#scenes').replaceChildren();for(const s of SCENES){const b=el('button');b.dataset.scene=s.id;b.setAttribute('aria-pressed',String(state.scene===s.id));b.disabled=(s.tier??0)>state.tier;b.append(el('span','',s.icon),document.createTextNode(s.name+(b.disabled?' 🔒':'')));b.addEventListener('click',()=>scene(s.id));$('#scenes').append(b)}
+ const all=roomDevices(state),available=all.filter(d=>d.tier<=state.tier),locked=all.filter(d=>d.tier>state.tier);
+ $('#device-count').textContent=available.length+' z '+all.length+' funkcji · '+PACKAGES[state.tier];
+ const list=el('div','devices-grid');$('#devices').replaceChildren(list);
+ if(!available.length)list.append(el('p','locked-title','Brak urządzeń w tym wariancie.'));
+ if(haReady&&available.length)renderHA(available,list);else{provider=null;available.forEach(d=>list.append(nativeDevice(d)))}
+ $('#panel-name').textContent=haReady?'Home Assistant · symulacja':'Panel DaLuVolt · symulacja';$('#panel-mode').hidden=!haAvailable;$('#panel-mode').textContent=haReady?'Panel prosty':'Panel HA';
+ $('#locked').replaceChildren();if(locked.length){$('#locked').append(el('p','locked-title','Dostępne w wyższym pakiecie'));for(const d of locked){const b=el('div','locked-device');b.append(el('span','','🔒 '+d.name),el('small','',PACKAGES[d.tier]));$('#locked').append(b)}}
+ renderEnergy();model?.update(state);
+}
+$$('[data-package]').forEach(b=>b.addEventListener('click',()=>{clearTimeout(sceneTimer);setTier(state,Number(b.dataset.package));status('Pakiet '+PACKAGES[state.tier]);render();syncHA()}));
+$$('[data-time]').forEach(b=>b.addEventListener('click',()=>{clearTimeout(sceneTimer);state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render();syncHA()}));
+$('#panel-mode').onclick=()=>{haReady=!haReady;render()};
+$('#whole').onclick=()=>{clearTimeout(sceneTimer);selectRoom('home')};$('#reset').onclick=reset;
+render();
+// Official open-source Home Assistant frontend cards, with a local mock provider.
+// If the external module cannot load, the independent DaLuVolt controls remain usable.
+const script=document.createElement('script');script.type='module';script.src='https://demo.home-assistant.io/embed.js';
+script.onload=async()=>{try{await Promise.race([Promise.all([customElements.whenDefined('ha-embed-provider'),customElements.whenDefined('ha-embed-card')]),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),6000))]);haAvailable=true;haReady=true;render()}catch{haReady=false;render()}};
+script.onerror=()=>{haReady=false;render()};document.head.append(script);
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.0');model=createVilla($('#viewport'),id=>{clearTimeout(sceneTimer);selectRoom(id)});model.update(state);model.focus(state.room,true);$('#model-status').hidden=true}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

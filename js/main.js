@@ -53,24 +53,7 @@ function show(title){
 }
 $('#close').onclick=()=>modal.close();
 $('dialog a').onclick=()=>modal.close();
-function demo(){
-  show('Demo domu');
-  body.append($('#demo').content.cloneNode(true));
-  const sliders=body.querySelectorAll('input'), buttons=body.querySelectorAll('button');
-  function update(scene){
-    sliders.forEach(s=>s.previousElementSibling.value=s.value+'%');
-    $('.room img').style.opacity=.12+.0088*sliders[0].value;
-    $('.room div').style.height=sliders[1].value+'%';
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===scene));
-  }
-  sliders.forEach(s=>s.oninput=()=>update());
-  buttons.forEach((b,i)=>b.onclick=()=>{
-    sliders[0].value=[90,55,18][i];
-    sliders[1].value=[0,25,72][i];
-    update(i);
-  });
-  update(0);
-}
+function demo(){location.href='demo/?v=0.4.0';}
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=demo);
 function add(parent,tag,text){
   const el=document.createElement(tag);
@@ -78,7 +61,7 @@ function add(parent,tag,text){
   parent.append(el);
   return el;
 }
-const demoTile={name:'Demo',image:'demo.webp',lead:'Sprawdź, jak światło i rolety zmieniają nastrój w salonie.'};
+const demoTile={name:'Demo',image:'demo.webp',lead:'Steruj inteligentnym domem w 3D i porównaj trzy warianty automatyki.'};
 for(const item of [...site.products,demoTile]){
   const card=add($('.grid'),'article','');
   card.className=item===demoTile?'demo-card':'product-card';

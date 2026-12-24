@@ -24,5 +24,5 @@ W Settings → Pages → Build and deployment: Deploy from a branch, main, / (ro
 - Filmy włóż do videos i wpisz w konfiguracji nazwę, np. intro: "intro.mp4". Pole process to film o pracy zespołu. Pole movie dotyczy danego produktu. Używaj wersji skompresowanych do internetu.
 - W projects dopisz prawdziwe realizacje zgodnie z przykładem. Sekcja i link w menu pojawią się automatycznie.
 - Formularz wysyła zapytanie asynchronicznie przez Web3Forms do daluvolt@gmail.com z tematem zaczynającym się od [Oferta]. Przy błędzie udostępnia ponowienie, mailto i kopiowanie treści. Nie wymaga własnego backendu.
-- Demo symuluje jasność i rolety. Nie łączy się z fizycznymi urządzeniami.
+- Demo Smart Villa 190 jest samodzielną aplikacją w katalogu [demo/](demo/README.md): trzy pakiety, interaktywny model 3D, sceny, Home Assistant (osadzane oryginalne karty) oraz awaryjny panel DaLuVolt. Nie łączy się z fizycznymi urządzeniami. Uruchom przez HTTP, nie przez file://; moduły zewnętrzne wymagają internetu.
 - Nie dodawaj haseł ani prywatnych kluczy do plików strony.
