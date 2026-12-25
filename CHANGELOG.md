@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.20 — 2026-12-25
+- Ręczny wybór dnia gasi oświetlenie ogrodu i otwiera rolety; wieczór przywraca ostatnie dodatnie poziomy oświetlenia ogrodu, noc dodatkowo zamyka rolety. Sceny zachowują własne ustawienia, niezależnie od ręcznego wyboru pory dnia.
+
 ## v0.4.19 — 2026-12-25
 - W Comfort i Exclusive nowe włączenie światła wewnątrz domu, telewizora lub klimatyzacji automatycznie uruchamia cyrkulację CWU. Kino / TV uruchamia ją także przy już aktywnych urządzeniach, a Idę spać i Wychodzę ją wyłączają. Pozostawiono sterowanie ręczne i symulację poboru.
 

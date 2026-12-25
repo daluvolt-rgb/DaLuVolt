@@ -80,3 +80,5 @@ Po ukończeniu pracy napisz krótko po polsku: co się zmieniło, nową wersję,
 - Od v0.4.18 Kino / TV nie zmienia oświetlenia ogrodu; ogrzewanie podłogowe i klimatyzacja mają wzajemną blokadę bez kasowania nastaw. LED wokół basenu zapala się i wygasza płynną falą (2,75 s), zachowuje kolor i jasność z panelu, bez migotania.
 
 - Od v0.4.19 w Comfort/Exclusive cyrkulacja CWU startuje automatycznie przy nowym włączeniu dowolnego światła wewnętrznego, TV lub klimatyzacji. Nie reaguje na oświetlenie ogrodu, ogrzewanie czy urządzenia tła. Pozostaje aktywna do ręcznego wyłączenia lub scen Idę spać/Wychodzę; Kino / TV włącza ją także przy już aktywnych urządzeniach. Początkowe włączone światła oznaczają obecność.
+
+- Od v0.4.20 ręczny wybór Dzień gasi wszystkie światła ogrodu i podnosi rolety, Wieczór przywraca ostatnie dodatnie poziomy oświetlenia ogrodu bez ruchu rolet, Noc przywraca światła ogrodu i zamyka rolety. Nie steruje bramą, alarmem ani urządzeniami wewnętrznymi. Zmiana czasu przez sceny jest odrębna; Kino / TV zachowuje oświetlenie ogrodu.

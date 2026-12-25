@@ -46,6 +46,8 @@ export const DEVICES=[
  D('switch.ev','tech','Ładowanie samochodu','switch',2,0)
 ];
 export const BY_ID=Object.fromEntries(DEVICES.map(d=>[d.id,d]));
+const GARDEN_LIGHTS=DEVICES.filter(d=>d.room==='garden'&&d.kind==='light');
+const WINDOW_COVERS=DEVICES.filter(d=>d.kind==='cover'&&d.room!=='garage');
 // Only an actual indoor activation signals presence, not a garden light, HVAC setpoint,
  // background heating or a refresh of an already active device.
  const PRESENCE_DEVICES=new Set([
@@ -58,7 +60,7 @@ export const SCENES=[
  {id:'away',name:'Wychodzę',icon:'↗',room:'home'}
 ];
 export const TIMES={day:'08:00 · Dzień',evening:'17:30 · Wieczór',night:'23:00 · Noc'};
-export function createState(tier=2){return {tier,room:'home',time:'evening',scene:null,values:Object.fromEntries(DEVICES.map(d=>[d.id,d.tier<=tier?d.initial:0])),colors:Object.fromEntries(DEVICES.filter(d=>d.color).map(d=>[d.id,d.color]))}}
+export function createState(tier=2){return {tier,room:'home',time:'evening',scene:null,values:Object.fromEntries(DEVICES.map(d=>[d.id,d.tier<=tier?d.initial:0])),colors:Object.fromEntries(DEVICES.filter(d=>d.color).map(d=>[d.id,d.color])),gardenLevels:Object.fromEntries(GARDEN_LIGHTS.map(d=>[d.id,d.initial]))}}
 export function setValue(state,id,val){
  const d=BY_ID[id];if(!d||d.tier>state.tier)return false;
  if(d.kind==='climate'&&!Number.isFinite(Number(val)))return false;
@@ -73,6 +75,7 @@ export function setValue(state,id,val){
  if(v&&AC_ZONES.some(z=>z.power===id))state.values['switch.heating']=0;
  const presence=state.tier>=BY_ID['switch.circulation'].tier&&PRESENCE_DEVICES.has(id)&&v>0&&!state.values[id];
  state.values[id]=v;
+ if(d.room==='garden'&&d.kind==='light'&&v>0){state.gardenLevels??={};state.gardenLevels[id]=v;}
  if(presence)state.values['switch.circulation']=1;
  return true;
 }
@@ -81,6 +84,15 @@ export function setTier(state,tier){
  if(oldTier<1&&tier>=1)state.values['switch.circulation']=Number([...PRESENCE_DEVICES].some(id=>state.values[id]>0));
 }
 export function setTime(state,time){if(!TIMES[time])return;state.time=time;}
+ // The manual day-mode controls are independent of scene lighting rules.
+ // Cinema may therefore set night visually without overriding the outdoor lights.
+ export function applyDayMode(state,time){
+   if(!TIMES[time])return false;
+   setTime(state,time);
+   for(const d of GARDEN_LIGHTS)setValue(state,d.id,time==='day'?0:state.gardenLevels?.[d.id]||d.initial);
+   if(time==='day'||time==='night')for(const d of WINDOW_COVERS)setValue(state,d.id,time==='day'?100:0);
+   return true;
+ }
 // A single source of truth for both cinematic playback and instant scene application.
 // Skip actions already in their target state and unavailable functions.
 export function sceneSteps(state,id){
