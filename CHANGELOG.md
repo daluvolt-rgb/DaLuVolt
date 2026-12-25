@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.14 — 2026-12-25
+- Ujednolicono panel: pozostaje tylko panel DaLuVolt, bez przełącznika i zewnętrznych kart HA.
+- Dodano niezależną klimatyzację w kuchni i sypialni, jednostki 3D, strumienie chłodzenia i sumowanie poboru. Wszystkie termostaty mają okrągłe pokrętło, nastawę ± i przykładową temperaturę wnętrza; sceny Idę spać i Wychodzę wyłączają każdą klimatyzację.
+
 ## v0.4.13 — 2026-12-24
 - Kamera z drona automatycznie podnosi się i skraca dystans za kosiarką w pobliżu drzew, ograniczając zasłonięcie robota podczas dojazdu i powrotu do stacji.
 

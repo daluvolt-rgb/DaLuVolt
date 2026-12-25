@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.13';
-import {energyState} from './state.js?v=0.4.13';
-import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.13';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.13';
+import {createSoftwareRenderer} from './software.js?v=0.4.14';
+import {energyState} from './state.js?v=0.4.14';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.14';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.14';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -120,7 +120,18 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  }paintTV();
  function syncTV(on){if(on===tvPlaying)return;tvPlaying=on;if(on){tv.play().catch(()=>{paintTV()})}else{tv.pause();lastTvFrame=-1}}
 
- box(8.7,2.57,-6.6,1.0,.28,.22,white,f);signals.ac=box(8.7,2.56,-6.465,.40,.055,.024,material('#50d9b2',.4,{emissive:'#4effb8',emissiveIntensity:2.5}),f,false);
+ // One physical indoor unit per climate zone. All face into their own room.
+ const airUnits=[
+   {room:'living',power:'switch.ac',x:8.7,z:-6.6,width:1.0},
+   {room:'kitchen',power:'switch.ac_kitchen',x:1.35,z:-6.6,width:.85},
+   {room:'bedroom',power:'switch.ac_bedroom',x:-7,z:.20,width:.85}
+ ];
+ for(const unit of airUnits){
+   const {x,z,width,power}=unit;
+   box(x,2.57,z,width,.28,.22,white,f);
+   box(x,2.47,z+.12,width*.87,.045,.02,trim,f,false);
+   signals[power.slice(7)]=box(x,2.56,z+.135,width*.40,.055,.024,material('#50d9b2',.4,{emissive:'#4effb8',emissiveIntensity:2.5}),f,false);
+ }
  // Bedroom: low platform bed and upholstered headboard.
  box(-7,.24,2.3,2.25,.4,2.75,woodDark,f);box(-7,.53,2.3,2.12,.2,2.55,linen,f);box(-7,.84,3.45,2.25,1.06,.22,sofaMat,f);
  box(-7,.69,1.9,2.09,.12,1.54,material('#a9a89a'),f);
@@ -305,12 +316,14 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  function fillPoints(effect,fn){
    for(let j=0;j<effect.count;j++){const v=fn(j),k=j*3;effect.pos[k]=v[0];effect.pos[k+1]=v[1];effect.pos[k+2]=v[2]}effect.points.geometry.attributes.position.needsUpdate=true;
  }
- const acMarker=marker('❄  CHŁODZENIE',8.4,3.15,-5.7,'#b9fff0',2.6);
- const airWaves=Array.from({length:5},(_,i)=>{
-   const geo=new T.BufferGeometry(),pos=new Float32Array(40*3);geo.setAttribute('position',new T.BufferAttribute(pos,3));
-   const line=new T.Line(geo,new T.LineBasicMaterial({color:i%2?'#b9fff0':'#47e2cf',depthTest:false,depthWrite:false,transparent:true,opacity:.85}));
-   line.frustumCulled=false;line.visible=false;scene.add(line);return {line,pos};
- });
+ for(const unit of airUnits){
+   unit.marker=marker('❄  CHŁODZENIE',unit.x,3.15,unit.z+.9,'#b9fff0',2.4);
+   unit.waves=Array.from({length:5},(_,i)=>{
+     const geo=new T.BufferGeometry(),pos=new Float32Array(40*3);geo.setAttribute('position',new T.BufferAttribute(pos,3));
+     const line=new T.Line(geo,new T.LineBasicMaterial({color:i%2?'#b9fff0':'#47e2cf',depthTest:false,depthWrite:false,transparent:true,opacity:.85}));
+     line.frustumCulled=false;line.visible=false;scene.add(line);return {line,pos};
+   });
+ }
  const solarFlow=motionPoints(36,'#ffdb68',.12),gridFlow=motionPoints(36,'#82dfff',.12);
  const pvRoute=new T.CatmullRomCurve3([V(3,3.8,-4),V(1,4.3,-4),V(-3,4.4,-3.5)]),gridRoute=new T.CatmullRomCurve3([V(-14,.3,-1),V(-11,1.5,-2.1),V(-7,4.0,-3),V(-3,4.4,-3.5)]);
  const energyPV=marker('☀  FOTOWOLTAIKA',3,4.5,-4,'#ffdb68',3.3),energyGrid=marker('ϟ  SIEĆ',-13,1.2,-1,'#82dfff',2.4),energyHome=marker('⌂  DOM',-3,4.8,-3.5,'#e3f3ff',2.5);
@@ -332,6 +345,8 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const closeups={
    'living:tv':{center:[6,1.55,-6.25],camera:[7.2,3.8,-1.7]},
    'living:ac':{center:[8.4,2.1,-6.25],camera:[9.5,4.0,-2.4]},
+   'kitchen:ac':{center:[1.35,2.1,-6.25],camera:[2.5,4.1,-2.6]},
+   'bedroom:ac':{center:[-7,2.1,.4],camera:[-5.8,4.1,4.2]},
    'living:blind':{center:[6,1.45,0],camera:[10,5.1,7.8]},
    'kitchen:blind':{center:[-1.1,1.45,0],camera:[2.1,4.6,6.1]},
    'bedroom:blind':{center:[-4,1.45,2.5],camera:[2.0,4.6,5.2]},
@@ -357,8 +372,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    const showTV=!!s.values['switch.tv']&&mode==='living';
    tvFace.visible=showTV;syncTV(showTV);screenMat.emissiveIntensity=showTV?.25:0;
    for(const [k,o] of Object.entries(signals))o.visible=!!s.values['switch.'+k];
-   acMarker.visible=!!s.values['switch.ac']&&mode==='living';
-   for(const wave of airWaves)wave.line.visible=acMarker.visible;
+   for(const unit of airUnits){unit.marker.visible=!!s.values[unit.power]&&mode===unit.room;for(const wave of unit.waves)wave.line.visible=unit.marker.visible}
    const energyView=s.room==='tech'&&mode==='home';
    solarFlow.points.visible=energyView&&power.pv>.01;gridFlow.points.visible=energyView&&(power.gridIn+power.gridOut)>.01;
    energyPV.visible=energyView&&s.tier===2;energyGrid.visible=energyHome.visible=energyView;
@@ -421,8 +435,8 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
      mowerLED.emissiveIntensity=mowing?1.8:.65;
      const phase=reduced?0:clock;
      if(tvFace.visible&&tv.currentTime!==lastTvFrame){paintTV();lastTvFrame=tv.currentTime}
-     if(acMarker.visible)airWaves.forEach(({line,pos},i)=>{
-       for(let j=0;j<40;j++){const u=j/39,k=j*3;pos[k]=8.7+(i-2)*(.12+u*.19)+Math.sin(u*9-phase*4+i*.35)*(.06+u*.12);pos[k+1]=2.48-u*1.38+Math.sin(u*10-phase*4+i*.25)*.065;pos[k+2]=-6.39+u*2.35;}
+     for(const unit of airUnits)if(unit.marker.visible)unit.waves.forEach(({line,pos},i)=>{
+       for(let j=0;j<40;j++){const u=j/39,k=j*3;pos[k]=unit.x+(i-2)*(.12+u*.19)+Math.sin(u*9-phase*4+i*.35)*(.06+u*.12);pos[k+1]=2.48-u*1.38+Math.sin(u*10-phase*4+i*.25)*.065;pos[k+2]=unit.z+.21+u*2.35;}
        line.geometry.attributes.position.needsUpdate=true;
      });
      if(power){solarPhase+=dt*(.15+power.pv*.17);gridPhase+=dt*(.15+(power.gridIn+power.gridOut)*.17);

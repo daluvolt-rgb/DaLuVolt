@@ -6,19 +6,29 @@ export const ROOMS=[
  {id:'garden',name:'Ogród',icon:'❀'}, {id:'tech',name:'Energia',icon:'ϟ'}
 ];
 const D=(id,room,name,kind,tier,initial=0,extra={})=>({id,room,name,kind,tier,initial,...extra});
+export const AC_ZONES=[
+ {room:'living',id:'climate.ac',power:'switch.ac',current:25,base:.30,rate:.16},
+ {room:'kitchen',id:'climate.ac_kitchen',power:'switch.ac_kitchen',current:25.5,base:.22,rate:.12},
+ {room:'bedroom',id:'climate.ac_bedroom',power:'switch.ac_bedroom',current:24,base:.22,rate:.12}
+];
+const acDevices=room=>{const z=AC_ZONES.find(z=>z.room===room);return [
+ D(z.power,room,'Klimatyzacja','switch',1,0,{internal:true}),
+ D(z.id,room,'Klimatyzacja','climate',1,23,{min:16,max:30,step:.5,power:z.power,current:z.current})
+]};
 export const DEVICES=[
  D('light.kitchen_main','kitchen','Światło centralne','light',0,65),
  D('light.kitchen_led','kitchen','LED pod szafkami','light',0,40,{color:'#ffd5a1'}),
  D('cover.kitchen','kitchen','Roleta','cover',1,80),
+ ...acDevices('kitchen'),
  D('light.living_main','living','Światło centralne','light',0,35),
  D('light.living_led','living','LED przy telewizorze','light',0,30,{color:'#62a5ff'}),
  D('cover.living','living','Rolety salonu','cover',1,80),
  D('switch.tv','living','Telewizor','switch',0,0),
- D('switch.ac','living','Klimatyzacja','switch',1,0,{internal:true}),
- D('climate.ac','living','Klimatyzacja','climate',1,23,{min:16,max:30,step:.5}),
+ ...acDevices('living'),
  D('light.bedroom_main','bedroom','Światło centralne','light',0,40),
  D('light.bedroom_led','bedroom','LED przy łóżku','light',0,25,{color:'#ffbe82'}),
  D('cover.bedroom','bedroom','Roleta sypialni','cover',1,70),
+ ...acDevices('bedroom'),
  D('light.bath_main','bath','Światło łazienki','light',0,0),
  D('switch.circulation','bath','Cyrkulacja CWU','switch',1,0),
  D('light.garage_main','garage','Światło garażu','light',0,0),
@@ -31,7 +41,7 @@ export const DEVICES=[
  D('switch.irrigation3','garden','Podlewanie – sekcja 3','switch',2,0),
  D('switch.mower','garden','Robot koszący','switch',2,0),
  D('switch.alarm','home','Tryb nocny alarmu','switch',2,0),
- D('climate.heating','tech','Ogrzewanie','climate',1,22,{min:16,max:28,step:.5}),
+ D('climate.heating','tech','Ogrzewanie','climate',1,22,{min:16,max:28,step:.5,current:21}),
  D('switch.ev','tech','Ładowanie samochodu','switch',2,0)
 ];
 export const BY_ID=Object.fromEntries(DEVICES.map(d=>[d.id,d]));
@@ -71,7 +81,7 @@ export function sceneSteps(state,id){
    add('living','tv','Salon · włączam telewizor',[['switch.tv',1]]);
  }else{
    add('living','tv','Salon · wyłączam telewizor',[['switch.tv',0]]);
-   add('living','ac','Salon · wyłączam klimatyzację',[['switch.ac',0]]);
+   for(const z of AC_ZONES)add(z.room,'ac',ROOMS.find(r=>r.id===z.room).name+' · wyłączam klimatyzację',[[z.power,0]]);
    offLights('living','Salon · gaszę światła');blind('living','Salon · zamykam rolety');
    offLights('kitchen','Kuchnia · gaszę światła');blind('kitchen','Kuchnia · zamykam roletę');
    offLights('bedroom','Sypialnia · gaszę światła');blind('bedroom','Sypialnia · zamykam roletę');
@@ -103,7 +113,7 @@ export function roomDevices(state){
 export function energyState(s){
  const v=s.values,pv=s.tier===2?(s.time==='day'?5.2:s.time==='evening'?.8:0):0;
  const base=.35,lights=DEVICES.filter(d=>d.kind==='light').reduce((n,d)=>n+(v[d.id]||0)/100*(d.room==='garden'?.085:.045),0);
- const ac=v['switch.ac']?.30+Math.max(0,25-v['climate.ac'])*.16:0;
+ const ac=AC_ZONES.reduce((sum,z)=>sum+(v[z.power]?z.base+Math.max(0,z.current-v[z.id])*z.rate:0),0);
  const heat=s.tier>=1?Math.max(0,(v['climate.heating']-21)*.48):0;
  const ev=v['switch.ev']?3.7:0,tv=v['switch.tv']?.12:0,cwu=v['switch.circulation']?.045:0;
  const garden=(v['switch.mower']?.08:0)+(['switch.irrigation1','switch.irrigation2','switch.irrigation3'].some(id=>v[id])?.42:0);

@@ -1,21 +1,21 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.13)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.14)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
 - index.html i style.css — samodzielna aplikacja, responsywny podział panel / model.
 - state.js — niezależna logika pakietów, scen, blokad ogrodowych i symulowanych encji.
-- app.js — interfejs, oryginalne osadzane karty Home Assistant (jeśli oficjalny moduł jest dostępny), awaryjny panel DaLuVolt, synchronizacja z symulacją.
+- app.js — interfejs, jedyny panel DaLuVolt i synchronizacja z symulacją.
 - villa.js — kamera, światła, obiekty 3D, animacje i model działki. Przy niedostępnym WebGL renderer Canvas2D (software.js) wyświetla tę samą geometrię 3D w uproszczonej jakości; zdjęcie i panel pozostają awaryjną alternatywą.
-- Three.js 0.160.1, ładowany przez jsDelivr; Home Assistant embed.js z oficjalnej publicznej prezentacji. Żadne rzeczywiste urządzenia ani prywatna instancja HA nie są podłączone. Interfejs HA pochodzi z otwartoźródłowego projektu (Apache-2.0), Three.js z projektu na licencji MIT. Nie przechowujemy kluczy ani danych klientów. Oficjalny moduł HA może zmieniać się niezależnie od naszej wersji — panel prosty pozostaje alternatywą.
+- Three.js 0.160.1, ładowany przez jsDelivr (licencja MIT). Panel nie pobiera kart Home Assistant; wszystkie encje są symulowane, bez połączenia z fizycznymi urządzeniami. Nie przechowujemy kluczy ani danych klientów.
 - Po stronie klienta symulacja stanu jest wspólna dla panelu i modelu; przy zmianie pakietu funkcje wyższego wariantu są blokowane i wygaszane.
 
 ## Uzgodniona koncepcja i dalsze etapy
 
 Dom parterowy, płaski dach, przeszklenia, ogród, basen 8 × 4 m, docelowo dozbrojony model architektury z realistycznymi teksturami. Wybór Essential, Comfort, Exclusive; osobne widoki domu, kuchni, salonu, sypialni, łazienki, garażu, ogrodu i energii. Trzy sceny: Kino (salon, TV, LED 50%, rolety zamknięte), Idę spać (noc, zamknięte rolety i brama, światła wewnątrz wyłączone, ogród włączony zgodnie z pakietem), Wychodzę (dzień, dom wyłączony, nastawa ogrzewania 18°C). Garden: robot koszący, 3 strefy podlewania, wzajemne wyłączenie podlewania i koszenia. Następne etapy: ulepszanie modelu GLB/Blender, fotorealizm, rozbudowa scen i optymalizacja na słabszych urządzeniach.
 
-Na telefonie model i sceny są widoczne nad panelem; przewijana jest tylko lista urządzeń. Energia zachowuje widok całego domu; ogrzewanie w Comfort/Exclusive to symulowana encja climate.heating z nastawą 16–28°C co 0,5°C (karta HA lub panel prosty). Usunięto funkcję wykorzystania nadwyżek PV.
+Na telefonie model i sceny są widoczne nad panelem; przewijana jest tylko lista urządzeń. Energia zachowuje widok całego domu; ogrzewanie w Comfort/Exclusive to symulowana encja climate.heating z nastawą 16–28°C co 0,5°C (okrągły termostat). Usunięto funkcję wykorzystania nadwyżek PV.
 
-TV w salonie odtwarza istniejący film firmowy bez dźwięku tylko podczas oglądania salonu; ekran wykorzystuje teksturę wideo/Canvas2D. Klimatyzacja ma falujące strumienie powietrza i kartę HA z chłodzeniem oraz nastawą temperatury 16–30°C; CWU i ładowanie mają animowane strumienie i znaczniki. Samochód to własny stylizowany elektryczny GT, nie licencjonowany model konkretnej marki. Pasek energii pokazuje PV, zużycie i sieć; w widoku Energia także animowane trasy 3D oraz rozbicie obciążeń. Moce są ilustracyjne, nie pochodzą z liczników. Cały dom prezentuje tylko funkcje zewnętrzne, energia zachowuje ogrzewanie i ładowanie; ładowanie można też włączyć w garażu. Deszcz i ekspres usunięto.
+TV w salonie odtwarza istniejący film firmowy bez dźwięku tylko podczas oglądania salonu; ekran wykorzystuje teksturę wideo/Canvas2D. Klimatyzacja salonu, kuchni i sypialni (Comfort/Exclusive) ma niezależne włączanie, falujące strumienie powietrza oraz okrągłe termostaty z nastawą 16–30°C co 0,5°C, przyciskami ± i przykładową temperaturą pomieszczenia. Wartości temperatur i mocy są symulowane; obciążenia klimatyzatorów sumują się. Sceny Idę spać i Wychodzę wyłączają wszystkie jednostki; CWU i ładowanie mają animowane strumienie i znaczniki. Samochód to własny stylizowany elektryczny GT, nie licencjonowany model konkretnej marki. Pasek energii pokazuje PV, zużycie i sieć; w widoku Energia także animowane trasy 3D oraz rozbicie obciążeń. Moce są ilustracyjne, nie pochodzą z liczników. Cały dom prezentuje tylko funkcje zewnętrzne, energia zachowuje ogrzewanie i ładowanie; ładowanie można też włączyć w garażu. Deszcz i ekspres usunięto.
 
 Sceny to animowane sekwencje zbliżeń: przed każdą zmianą kamera ustawia kadr, potem animuje urządzenie, synchronizuje panel i przechodzi dalej. Zbliżenia TV, klimatyzacji, rolet i bramy mają własne kadry. Wyświetlany jest aktualny etap, a przycisk stop lub ponowne kliknięcie aktywnej sceny przerywa pokaz (pozostawia już wykonane zmiany). Urządzenia niedostępne w pakiecie oraz już ustawione prawidłowo są pomijane. Preferencja ograniczonej animacji skraca etapy. Kino kończy w salonie, pozostałe sceny na posesji.
 
