@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.17';
+import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.18';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, sceneTimer=null, sceneRun=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -15,8 +15,12 @@ function selectRoom(id,detail='room'){
 function announceDevice(d,v){status(d.name+' · '+valueLabel(d,v))}
 function change(id,v){
  const d=BY_ID[id];if(!d)return;cancelScene();
+ const beforeHeat=!!state.values['switch.heating'],beforeAC=['switch.ac','switch.ac_kitchen','switch.ac_bedroom'].some(k=>state.values[k]);
  if(!setValue(state,id,v)){status('Funkcja niedostępna w tym pakiecie');refreshValues();return}
- state.scene=null;announceDevice(d,state.values[id]);refreshValues();model?.update(state);
+ state.scene=null;announceDevice(d,state.values[id]);
+ if(beforeAC&&!['switch.ac','switch.ac_kitchen','switch.ac_bedroom'].some(k=>state.values[k])&&state.values['switch.heating'])status('Ogrzewanie podłogowe · klimatyzacja wyłączona');
+ else if(beforeHeat&&!state.values['switch.heating']&&['switch.ac','switch.ac_kitchen','switch.ac_bedroom'].some(k=>state.values[k]))status('Klimatyzacja · ogrzewanie wyłączone');
+ refreshValues();model?.update(state);
 
 }
 function cancelScene(announce=false){
@@ -56,7 +60,7 @@ function scene(id){
      if(step.time){$$('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===state.time)));$('#view-time').textContent=TIMES[state.time]}
      model?.update(state);refreshValues();
      // Covers need longer to visibly complete their movement. TV gets time to show the film.
-     wait(()=>{run.step++;next()},step.detail==='blind'||step.detail==='gate'?1550:step.detail==='tv'||step.detail==='sensor'?1750:step.detail==='security'?2300:1200);
+     wait(()=>{run.step++;next()},step.detail==='blind'||step.detail==='gate'?1550:step.detail==='tv'||step.detail==='sensor'?1750:step.detail==='security'?2300:step.actions.some(([key])=>key==='light.garden_pool')?3200:1200);
    },step.room==='home'?1250:1400);
  }
  refreshValues();next();
@@ -110,9 +114,10 @@ function temperatureDevice(d){
  controls.append(down,up);card.append(controls);updateThermostat(card,d);return card;
 }
 function updateHeating(card,d){
- const v=state.values[d.id],heating=v>d.current;
+ const v=state.values[d.id],on=!!state.values['switch.heating'],heating=on&&v>d.current;
  card.classList.toggle('heating-active',heating);
- card.querySelector('.heating-state').textContent=heating?'Grzeje':'Czuwanie';
+ card.querySelector('.heating-state').textContent=heating?'Grzeje':on?'Czuwanie':'Wyłączone';
+ card.querySelector('.toggle').setAttribute('aria-pressed',String(on));
  card.querySelector('output').textContent=formatTemp(v)+' °C';
  card.querySelector('.temp-down').disabled=v<=d.min;
  card.querySelector('.temp-up').disabled=v>=d.max;
@@ -120,7 +125,8 @@ function updateHeating(card,d){
 function heatingDevice(d){
  const card=el('div','device heating-card');card.dataset.device=d.id;
  const title=el('div','device-row'),name=el('b','device-name',deviceName(d));
- title.append(name,el('span','heating-state'));card.append(title);
+ const toggle=el('button','toggle');toggle.type='button';toggle.setAttribute('aria-label','Włącz lub wyłącz ogrzewanie podłogowe');toggle.onclick=()=>change('switch.heating',state.values['switch.heating']?0:1);
+ const meta=el('div','device-name');meta.append(name,el('small','heating-state'));title.append(meta,toggle);card.append(title);
  const row=el('div','heating-adjust'),down=el('button','temp-down','−'),up=el('button','temp-up','+'),reading=el('div','heating-reading');
  down.type=up.type='button';down.setAttribute('aria-label','Zmniejsz temperaturę ogrzewania');up.setAttribute('aria-label','Zwiększ temperaturę ogrzewania');
  down.onclick=()=>change(d.id,state.values[d.id]-d.step);up.onclick=()=>change(d.id,state.values[d.id]+d.step);
@@ -171,4 +177,4 @@ $$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();st
 $$('[data-time]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render()}));
 $('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>selectRoom('garden','mower');$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
 render();
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.17');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.18');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

@@ -1,8 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.17';
-import {energyState} from './state.js?v=0.4.17';
-import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.17';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.17';
+import {createSoftwareRenderer} from './software.js?v=0.4.18';
+import {energyState} from './state.js?v=0.4.18';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.18';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.18';
+import {createPoolLED,advancePoolLED} from './pool-led.js?v=0.4.18';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -192,6 +193,39 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  box(left+coping/2,rimY,4.2,coping,rimH,back-front-2*coping,poolTile,scene,false);
  box(right-coping/2,rimY,4.2,coping,rimH,back-front-2*coping,poolTile,scene,false);
  box(3.8,.121,4.2,8.05-.012,.045,4.05-.012,waterMat,scene,false);
+ // Continuous rectangular LED diffuser, flush with the coping, animated clockwise.
+ const poolLEDs=[],ledWidth=.095,ledY=rimY+rimH/2+.015;
+ const px0=left+coping/2,px1=right-coping/2,pz0=front+coping/2,pz1=back-coping/2;
+ function ledSide(x0,z0,x1,z1){
+   const dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz),n=Math.ceil(len/.34);
+   for(let i=0;i<n;i++){
+     const u=(i+.5)/n,m=material('#41464a',.45,{emissive:'#70caff',emissiveIntensity:0});
+     box(x0+dx*u,ledY,z0+dz*u,Math.abs(dx)>.01?len/n:ledWidth,.022,Math.abs(dz)>.01?len/n:ledWidth,m,scene,false);
+     poolLEDs.push(m);
+   }
+ }
+ ledSide(px0-ledWidth/2,pz0,px1+ledWidth/2,pz0);
+ ledSide(px1,pz0+ledWidth/2,px1,pz1-ledWidth/2);
+ ledSide(px1+ledWidth/2,pz1,px0-ledWidth/2,pz1);
+ ledSide(px0,pz1-ledWidth/2,px0,pz0+ledWidth/2);
+ let poolAnimation=null;
+ const poolGlow=new T.PointLight('#70caff',0,7,2);poolGlow.position.set(3.8,.65,4.2);scene.add(poolGlow);
+ const poolOffColor=new T.Color('#41464a'),poolWaterColor=new T.Color('#247b95'),poolTint=new T.Color();
+ function animatePool(s,dt){
+   const target=s.values['light.garden_pool']/100;
+   if(!poolAnimation)poolAnimation=createPoolLED(poolLEDs.length,target);
+   advancePoolLED(poolAnimation,target,dt,reduced);
+   poolTint.set(s.colors['light.garden_pool']||'#70caff');let total=0;
+   poolLEDs.forEach((m,i)=>{
+     const level=poolAnimation.levels[i],bright=level+poolAnimation.glow[i];total+=level;
+     m.color.copy(poolOffColor).lerp(poolTint,Math.min(1,bright*1.35));
+     m.emissive.copy(poolTint);m.emissiveIntensity=bright*5.2;
+   });
+   const avg=total/poolLEDs.length;
+   waterMat.color.copy(poolWaterColor).lerp(poolTint,avg*.42);
+   waterMat.emissive.copy(poolTint);waterMat.emissiveIntensity=avg*.3;
+   poolGlow.color.copy(poolTint);poolGlow.intensity=avg*26;
+ }
  // Subtle static reflected streaks, separated from the water plane.
  const reflection=material('#73bacc',.6,{emissive:'#487d9a',emissiveIntensity:.07});
  for(let i=0;i<12;i++){
@@ -222,7 +256,6 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  lamp('light.bedroom_led',-7,.27,2.3,'#ffbe82',4,[2.32,.08,2.9]);
  lamp('light.bath_main',-7,2.71,6.6,'#fff4d7',5,[.36,.1,.36]);
  lamp('light.garage_main',-7,2.73,-3.2,'#d4e5ff',6,[.24,.1,2.5]);
- lamp('light.garden_pool',3.8,.24,4.2,'#70caff',7,[.25,.08,.25]);
  lamp('light.garden_trees',11.1,.24,11.6,'#fbd794',6,[.16,.15,.16]);
  lamp('light.garden_path',10.8,.24,3.1,'#ffd69b',5,[.18,.20,.18]);
  const gardenSpots=[];
@@ -398,7 +431,6 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    for(const [id,a] of Object.entries(lamps)){const v=(s.values[id]||0)/100,c=s.colors[id]||a.c;a.mat.emissive.set(c);a.mat.emissiveIntensity=lerp(a.mat.emissiveIntensity,v*3.4,k);a.p.color.set(c);a.p.intensity=lerp(a.p.intensity,v*42,k)}
    for(const [p,m] of gardenSpots){const n=s.values['light.garden_trees']/100;p.intensity=lerp(p.intensity,n*24,k);m.emissiveIntensity=lerp(m.emissiveIntensity,n*2.7,k)}
    for(const m of pathSpots)m.emissiveIntensity=lerp(m.emissiveIntensity,s.values['light.garden_path']/100*3,k);
-   waterMat.color.set('#247b95').lerp(new T.Color(s.colors['light.garden_pool']||'#70caff'),s.values['light.garden_pool']/100*.55);waterMat.emissive.set(s.colors['light.garden_pool']||'#70caff');waterMat.emissiveIntensity=lerp(waterMat.emissiveIntensity,s.values['light.garden_pool']/100*.24,k);
  }
  function update(s){if(state&&state!==s)resetMowing();state=s;power=energyState(s);
    const showTV=!!s.values['switch.tv']&&mode==='living';
@@ -458,7 +490,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  function frame(now){
    const elapsed=Math.max(0,(now-prev)/1000),dt=Math.min(.05,elapsed);prev=now;clock+=dt;const smooth=reduced?1:1-Math.exp(-Math.min(.5,elapsed)*3.3);
    if(state){
-     animateLights(state,smooth);
+     animateLights(state,smooth);animatePool(state,Math.min(.15,elapsed));
      for(const [id,b] of Object.entries(blinds)){const h=Math.max(.035,b.full*(1-state.values[id]/100));b.shade.scale.y=lerp(b.shade.scale.y,h,smooth);b.shade.position.y=b.base-b.shade.scale.y/2}
      const gateHeight=Math.max(.035,1-state.values['cover.garage']/100);
      doors.garage.scale.y=lerp(doors.garage.scale.y,gateHeight,smooth);doors.garage.position.y=2.61-1.30*doors.garage.scale.y;

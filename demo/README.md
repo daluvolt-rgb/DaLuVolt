@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.17)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.18)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -30,7 +30,10 @@ Koszenie (v0.4.11): robot przejeżdża równoległymi rzędami; trawnik zmienia 
 Uruchom statyczny serwer HTTP z katalogu repozytorium i otwórz /demo/. Zweryfikuj wybór pakietów, wszystkie pokoje, jasność/pozycję rolet, sceny, blokady nawadniania, awaryjny panel, rozmiar mobilny i powrót na stronę. Nie testuj wysyłki formularza bez uzgodnienia.
 
 ### Sceny od v0.4.16
-Kino / TV: noc, pozostałe światła wyłączone, LED salonu 40%, rolety salonu zamknięte, TV włączony, klimatyzacja salonu 24°C w Comfort/Exclusive. Wychodzę zachowuje porę dnia: w dzień gasi ogród, o zmroku pozostawia ścieżki 40% i drzewa 45%, basen wyłączony. W Exclusive uzbraja pełny alarm, pokazuje pulsujące czerwone czujki w pięciu pomieszczeniach i kończy kadrem posesji z oznaczeniem SECURITY. Alarm można też ręcznie przełączyć w widoku Cały dom. Kino / TV i Idę spać rozbrajają pełną ochronę wnętrza.
+Kino / TV: noc, pozostałe światła wewnętrzne wyłączone, ogród bez zmian, LED salonu 40%, rolety salonu zamknięte, TV włączony, klimatyzacja salonu 24°C w Comfort/Exclusive. Wychodzę zachowuje porę dnia: w dzień gasi ogród, o zmroku pozostawia ścieżki 40% i drzewa 45%, basen wyłączony. W Exclusive uzbraja pełny alarm, pokazuje pulsujące czerwone czujki w pięciu pomieszczeniach i kończy kadrem posesji z oznaczeniem SECURITY. Alarm można też ręcznie przełączyć w widoku Cały dom. Kino / TV i Idę spać rozbrajają pełną ochronę wnętrza.
 
 ### Rozmieszczenie czujek (v0.4.17)
 Pięć czujek PIR: salon, kuchnia, sypialnia, łazienka i garaż. Zachowane fragmenty ścian w przekroju pokazują rzeczywiste podparcie, uchwyty i kierunek głowic. Wysokość modelowa 2,4 m; lokalizacje omijają bezpośrednie nawiewy i kierują czujki w głąb pomieszczeń. To ilustracja, nie zweryfikowany projekt detekcji. W rzeczywistej instalacji należy dobrać konkretny model, warunki wilgotności, zasięg i wykonać test przejścia według instrukcji producenta.
+
+### Poprawki v0.4.18
+Kino / TV zachowuje wszystkie ustawienia świateł ogrodu. Ogrzewanie podłogowe ma własny włącznik; włączenie lub ustawienie temperatury powyżej obecnej wyłącza wszystkie klimatyzatory, a włączenie klimatyzacji wyłącza ogrzewanie, zachowując obie nastawy. Basen ma ciągłą linię LED: przy zmianie włącz/wyłącz płynna fala z jasną głowicą okrąża basen w 2,75 s; zmiana jasności jest płynna, kolor pochodzi z panelu. Obliczenia mocy uwzględniają blokadę.

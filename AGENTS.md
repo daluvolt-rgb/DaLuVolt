@@ -73,6 +73,8 @@ Ten plik jest wspólną instrukcją dla ludzi i asystentów AI pracujących nad 
 Po ukończeniu pracy napisz krótko po polsku: co się zmieniło, nową wersję, status GitHub Pages, aktualny link oraz ewentualne ograniczenia lub rzeczy do sprawdzenia. Jeżeli coś nie zostało opublikowane albo przetestowane, zaznacz to.
 
 
-- Od v0.4.16 Kino / TV ustawia noc, gasi wszystkie światła poza LED salonu 40%, zamyka rolety salonu, uruchamia TV i klimatyzację salonu 24°C (Comfort/Exclusive). Wychodzę zachowuje porę dnia, dopasowuje oświetlenie ogrodu i w Exclusive uzbraja alarm z czujkami ruchu we wszystkich pięciu pomieszczeniach, pokazuje czerwone pulsowanie w przekroju i oznaczenie SECURITY na całym domu. Alarm pełny nie jest uzbrajany w scenach obecności.
+- Od v0.4.16 Kino / TV ustawia noc, gasi wszystkie światła wewnętrzne poza LED salonu 40%, zamyka rolety salonu, uruchamia TV i klimatyzację salonu 24°C (Comfort/Exclusive). Wychodzę zachowuje porę dnia, dopasowuje oświetlenie ogrodu i w Exclusive uzbraja alarm z czujkami ruchu we wszystkich pięciu pomieszczeniach, pokazuje czerwone pulsowanie w przekroju i oznaczenie SECURITY na całym domu. Alarm pełny nie jest uzbrajany w scenach obecności.
 
 - Od v0.4.17 czujki PIR we wszystkich pięciu fizycznych pomieszczeniach są zamocowane na zachowanych fragmentach ścian na przykładowej wysokości 2,4 m, skierowane w głąb pomieszczenia. Nie umieszczaj ich w powietrzu ani bezpośrednio przy klimatyzacji. Rozmieszczenie ma charakter demonstracyjny, nie jest projektem instalacji alarmowej.
+
+- Od v0.4.18 Kino / TV nie zmienia oświetlenia ogrodu; ogrzewanie podłogowe i klimatyzacja mają wzajemną blokadę bez kasowania nastaw. LED wokół basenu zapala się i wygasza płynną falą (2,75 s), zachowuje kolor i jasność z panelu, bez migotania.
