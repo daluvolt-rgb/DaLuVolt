@@ -49,7 +49,7 @@ Ten plik jest wspólną instrukcją dla ludzi i asystentów AI pracujących nad 
 
 - Od v0.4.9 zachowuj gesty nawigacji kamery: obrót jednym palcem, przesuwanie i zoom dwoma palcami, sterowanie myszą i klawiaturą. Gesty działają tylko na modelu; przyciski pomieszczeń i Cały dom resetują kadr. Ręczne sterowanie przerywa automatyczne ujęcia.
 
-- Od v0.4.14 obowiązuje wyłącznie panel prosty DaLuVolt, bez przełącznika panelu HA i bez pobierania modułu HA. Termostaty mają okrągłe pokrętło, przyciski ± oraz niezależną klimatyzację salonu, kuchni i sypialni w Comfort/Exclusive. Sceny Idę spać i Wychodzę wyłączają wszystkie trzy jednostki; suma obciążeń trafia do energii. Zachowuj własną stylistykę panelu.
+- Od v0.4.14 obowiązuje wyłącznie panel prosty DaLuVolt, bez przełącznika panelu HA i bez pobierania modułu HA. Klimatyzacja ma okrągłe pokrętło, przyciski ± oraz niezależne sterowanie salonu, kuchni i sypialni w Comfort/Exclusive. Sceny Idę spać i Wychodzę wyłączają wszystkie trzy jednostki; suma obciążeń trafia do energii. Zachowuj własną stylistykę panelu. Od v0.4.15 włącznik klimatyzacji jest takim samym przełącznikiem jak pozostałe urządzenia; ogrzewanie podłogowe ma osobną, niską kartę z poziomą regulacją ±.
 
 ## 6. Formularz kontaktowy
 

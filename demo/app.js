@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.14';
+import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.15';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, sceneTimer=null, sceneRun=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -63,26 +63,23 @@ function scene(id){
 }
 const formatTemp=v=>Number(v).toLocaleString('pl-PL',{minimumFractionDigits:0,maximumFractionDigits:1});
 function updateThermostat(card,d){
- const v=state.values[d.id],on=d.power?!!state.values[d.power]:true;
+ const v=state.values[d.id],on=!!state.values[d.power];
  const fraction=(v-d.min)/(d.max-d.min),angle=225+270*fraction;
  const dial=card.querySelector('.thermostat-dial');
  dial.style.setProperty('--sweep',270*fraction+'deg');
  dial.style.setProperty('--knob-angle',angle+'deg');
  dial.setAttribute('aria-valuenow',String(v));dial.setAttribute('aria-valuetext',formatTemp(v)+' stopni Celsjusza');
  card.classList.toggle('climate-active',on);
- card.querySelector('.thermostat-state').textContent=d.power?(on?'Chłodzenie':'Wyłączona'):'Ogrzewanie';
+ card.querySelector('.thermostat-state').textContent=on?'Chłodzenie':'Wyłączona';
  card.querySelector('output').textContent=formatTemp(v)+'°C';
  card.querySelector('.temp-down').disabled=v<=d.min;
  card.querySelector('.temp-up').disabled=v>=d.max;
- if(d.power)card.querySelector('.thermostat-power').setAttribute('aria-pressed',String(on));
+ card.querySelector('.toggle').setAttribute('aria-pressed',String(on));
 }
 function temperatureDevice(d){
  const card=el('div','device thermostat');card.dataset.device=d.id;
- if(!d.power)card.classList.add('thermostat-heat');
  const title=el('div','device-row');title.append(el('b','device-name',deviceName(d)));
- if(d.power){
-   const on=el('button','thermostat-power','⏻');on.type='button';on.setAttribute('aria-label','Włącz lub wyłącz klimatyzację');on.onclick=()=>change(d.power,state.values[d.power]?0:1);title.append(on);
- }
+ const on=el('button','toggle');on.type='button';on.setAttribute('aria-label','Włącz lub wyłącz klimatyzację');on.onclick=()=>change(d.power,state.values[d.power]?0:1);title.append(on);
  card.append(title);
  const dial=el('div','thermostat-dial');dial.tabIndex=0;dial.setAttribute('role','slider');dial.setAttribute('aria-label','Nastawa temperatury — '+deviceName(d));dial.setAttribute('aria-valuemin',String(d.min));dial.setAttribute('aria-valuemax',String(d.max));
  const arc=el('div','thermostat-arc'),knob=el('span','thermostat-knob'),centre=el('div','thermostat-centre');
@@ -112,8 +109,26 @@ function temperatureDevice(d){
  down.onclick=()=>change(d.id,state.values[d.id]-d.step);up.onclick=()=>change(d.id,state.values[d.id]+d.step);
  controls.append(down,up);card.append(controls);updateThermostat(card,d);return card;
 }
+function updateHeating(card,d){
+ const v=state.values[d.id],heating=v>d.current;
+ card.classList.toggle('heating-active',heating);
+ card.querySelector('.heating-state').textContent=heating?'Grzeje':'Czuwanie';
+ card.querySelector('output').textContent=formatTemp(v)+' °C';
+ card.querySelector('.temp-down').disabled=v<=d.min;
+ card.querySelector('.temp-up').disabled=v>=d.max;
+}
+function heatingDevice(d){
+ const card=el('div','device heating-card');card.dataset.device=d.id;
+ const title=el('div','device-row'),name=el('b','device-name',deviceName(d));
+ title.append(name,el('span','heating-state'));card.append(title);
+ const row=el('div','heating-adjust'),down=el('button','temp-down','−'),up=el('button','temp-up','+'),reading=el('div','heating-reading');
+ down.type=up.type='button';down.setAttribute('aria-label','Zmniejsz temperaturę ogrzewania');up.setAttribute('aria-label','Zwiększ temperaturę ogrzewania');
+ down.onclick=()=>change(d.id,state.values[d.id]-d.step);up.onclick=()=>change(d.id,state.values[d.id]+d.step);
+ reading.append(el('output'),el('small','','Nastawa'));
+ row.append(down,reading,up);card.append(row,el('div','heating-current','Temperatura w domu: '+formatTemp(d.current)+' °C'));updateHeating(card,d);return card;
+}
 function nativeDevice(d){
- if(d.kind==='climate')return temperatureDevice(d);
+ if(d.kind==='climate')return d.power?temperatureDevice(d):heatingDevice(d);
  const card=el('div','device');card.dataset.device=d.id;const row=el('div','device-row'),name=el('div','device-name');name.append(el('b','',deviceName(d)),el('small','value-label',valueLabel(d,state.values[d.id])));row.append(name);
  const toggle=el('button','toggle');toggle.type='button';toggle.setAttribute('aria-label',d.name);toggle.setAttribute('aria-pressed',String(!!state.values[d.id]));toggle.addEventListener('click',()=>change(d.id,state.values[d.id]?0:d.kind==='switch'?1:100));row.append(toggle);card.append(row);
  if(d.kind!=='switch'){
@@ -130,11 +145,11 @@ function renderEnergy(){
  $('#grid-label').textContent=e.gridOut>0?'Oddawanie':'Pobór z sieci';
  stream('#solar-stream',e.pv);stream('#grid-stream',e.gridIn||e.gridOut,e.gridOut>0);
  a.hidden=state.room!=='tech';if(a.hidden)return;
- const metrics=[['Fotowoltaika',e.pv],['Zużycie domu',e.load],['Pobór z sieci',e.gridIn],['Oddawanie do sieci',e.gridOut],['Klimatyzacja',e.ac],['Ogrzewanie',e.heat],['Ładowanie samochodu',e.ev],['Oświetlenie',e.lights]];
+ const metrics=[['Fotowoltaika',e.pv],['Zużycie domu',e.load],['Pobór z sieci',e.gridIn],['Oddawanie do sieci',e.gridOut],['Klimatyzacja',e.ac],['Ogrzewanie podłogowe',e.heat],['Ładowanie samochodu',e.ev],['Oświetlenie',e.lights]];
  a.replaceChildren(el('h4','energy-title','Przepływ energii · symulacja'));const grid=el('div','energy-metrics');for(const [k,v] of metrics){const b=el('div','',k);b.append(el('b','',kw(v)));grid.append(b)}a.append(grid)
 }
 function refreshValues(){
- $$('.device').forEach(card=>{const d=BY_ID[card.dataset.device],v=state.values[d.id];if(d.kind==='climate'){updateThermostat(card,d);return}card.querySelector('.value-label').textContent=valueLabel(d,v);card.querySelector('.toggle').setAttribute('aria-pressed',String(!!v));const r=card.querySelector('input[type=range]');if(r)r.value=v;const o=card.querySelector('output');if(o)o.textContent=v+'%'});
+ $$('.device').forEach(card=>{const d=BY_ID[card.dataset.device],v=state.values[d.id];if(d.kind==='climate'){if(d.power)updateThermostat(card,d);else updateHeating(card,d);return}card.querySelector('.value-label').textContent=valueLabel(d,v);card.querySelector('.toggle').setAttribute('aria-pressed',String(!!v));const r=card.querySelector('input[type=range]');if(r)r.value=v;const o=card.querySelector('output');if(o)o.textContent=v+'%'});
  $$('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===state.scene)));
  renderEnergy();
 }
@@ -156,4 +171,4 @@ $$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();st
 $$('[data-time]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render()}));
 $('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>selectRoom('garden','mower');$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
 render();
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.14');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.15');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

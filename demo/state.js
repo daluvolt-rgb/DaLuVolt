@@ -41,7 +41,7 @@ export const DEVICES=[
  D('switch.irrigation3','garden','Podlewanie – sekcja 3','switch',2,0),
  D('switch.mower','garden','Robot koszący','switch',2,0),
  D('switch.alarm','home','Tryb nocny alarmu','switch',2,0),
- D('climate.heating','tech','Ogrzewanie','climate',1,22,{min:16,max:28,step:.5,current:21}),
+ D('climate.heating','tech','Ogrzewanie podłogowe','climate',1,22,{min:16,max:28,step:.5,current:21}),
  D('switch.ev','tech','Ładowanie samochodu','switch',2,0)
 ];
 export const BY_ID=Object.fromEntries(DEVICES.map(d=>[d.id,d]));
@@ -89,7 +89,7 @@ export function sceneSteps(state,id){
    add('bath','room','Łazienka · wyłączam cyrkulację',[['switch.circulation',0]]);
    offLights('garage','Garaż · gaszę światło');
    add('garage','gate','Garaż · zamykam bramę',[['cover.garage',0]]);
-   if(id==='away')add('tech','room','Energia · ogrzewanie 18°C',[['climate.heating',18]]);
+   if(id==='away')add('tech','room','Energia · ogrzewanie podłogowe 18°C',[['climate.heating',18]]);
    add('garden','room',id==='sleep'?'Ogród · włączam oświetlenie':'Ogród · gaszę oświetlenie',light('garden',id==='sleep'?65:0));
    add('home','room','Dom · uzbrajam tryb nocny alarmu',[['switch.alarm',1]]);
  }

@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.14';
-import {energyState} from './state.js?v=0.4.14';
-import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.14';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.14';
+import {createSoftwareRenderer} from './software.js?v=0.4.15';
+import {energyState} from './state.js?v=0.4.15';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.15';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.15';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);

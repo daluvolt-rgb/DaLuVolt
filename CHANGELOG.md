@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.15 — 2026-12-25
+- Ujednolicono przełączniki klimatyzacji z pozostałymi urządzeniami.
+- W Energii nazwano ogrzewanie podłogowe i zastosowano kompaktowy poziomy termostat z nastawą ± oraz stanem grzania; dotychczasowe zasady symulacji mocy bez zmian.
+
 ## v0.4.14 — 2026-12-25
 - Ujednolicono panel: pozostaje tylko panel DaLuVolt, bez przełącznika i zewnętrznych kart HA.
 - Dodano niezależną klimatyzację w kuchni i sypialni, jednostki 3D, strumienie chłodzenia i sumowanie poboru. Wszystkie termostaty mają okrągłe pokrętło, nastawę ± i przykładową temperaturę wnętrza; sceny Idę spać i Wychodzę wyłączają każdą klimatyzację.
