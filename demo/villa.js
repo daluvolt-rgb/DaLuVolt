@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.15';
-import {energyState} from './state.js?v=0.4.15';
-import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.15';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.15';
+import {createSoftwareRenderer} from './software.js?v=0.4.16';
+import {energyState} from './state.js?v=0.4.16';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.16';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.16';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -308,6 +308,20 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    const tex=new T.CanvasTexture(can);tex.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
    sp.position.set(x,y,z);sp.scale.set(scale,scale*96/512,1);sp.visible=false;scene.add(sp);return sp;
  }
+ // Wall-mounted PIR detectors: neutral when idle, softly pulsing red when armed.
+ const motionSensors=[];
+ const sensorLens=material('#555d64',.4);
+ for(const [room,x,z] of [['living',3.05,-6.72],['kitchen',1.85,-6.72],['bedroom',-9.15,.22],['bath',-9.15,5.25],['garage',-9.15,-6.72]]){
+   const body=group(inside);body.position.set(x,2.77,z);
+   box(0,0,0,.24,.31,.14,white,body,false);
+   box(0,-.045,.078,.17,.13,.025,sensorLens,body,false);
+   const diode=material('#6d2428',.4,{emissive:'#ff273c',emissiveIntensity:0});
+   box(0,.085,.081,.075,.05,.024,diode,body,false);
+   const halo=material('#ff3447',.5,{emissive:'#ff3447',emissiveIntensity:1.6,transparent:true,opacity:.65,depthWrite:false});
+   const pulse=sphere(0,.085,.14,.12,halo,body);pulse.castShadow=false;pulse.visible=false;
+   motionSensors.push({room,body,diode,pulse,halo});
+ }
+ const securityMarker=marker('SECURITY · DOM POD OCHRONĄ',0,4.35,-1,'#ff7783',6.8);
  function motionPoints(count,color,size){
    const geo=new T.BufferGeometry(),pos=new Float32Array(count*3);geo.setAttribute('position',new T.BufferAttribute(pos,3));
    const points=new T.Points(geo,new T.PointsMaterial({color,size,transparent:true,opacity:.93,depthWrite:false,depthTest:false}));
@@ -340,9 +354,11 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  }
  // Name markers shown in the cutaway.
  for(const [id,x,z] of floors){const name={garage:'GARAŻ',kitchen:'KUCHNIA',living:'SALON',bedroom:'SYPIALNIA',bath:'ŁAZIENKA'}[id];const can=document.createElement('canvas');can.width=256;can.height=64;const ctx=can.getContext('2d');ctx.fillStyle='#192127';ctx.globalAlpha=.92;ctx.fillRect(0,0,256,64);ctx.globalAlpha=1;ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f7f3e8';ctx.fillText(name,128,32);const spr=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(can),depthTest:false,transparent:true}));spr.position.set(x,1.35,z);spr.scale.set(2.5,.63,1);scene.add(spr);labels.push(spr)}
- let state=null,mode='home',followMower=false,manualView=false,target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let state=null,mode='home',securityOverview=false,followMower=false,manualView=false,target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  camera.position.copy(desiredPos);camera.lookAt(look);
  const closeups={
+   'living:sensor':{center:[3.05,2.68,-6.6],camera:[4.1,3.8,-3.65]},
+   'home:security':{center:[-1,0,-1],camera:[11,20,19]},
    'living:tv':{center:[6,1.55,-6.25],camera:[7.2,3.8,-1.7]},
    'living:ac':{center:[8.4,2.1,-6.25],camera:[9.5,4.0,-2.4]},
    'kitchen:ac':{center:[1.35,2.1,-6.25],camera:[2.5,4.1,-2.6]},
@@ -356,7 +372,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    const pose=mowerDronePose(mower.position.x,mower.position.z,mower.rotation.y,treeLocations);
    desiredPos.fromArray(pose.position);target.fromArray(pose.target);
  }
- function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower)frameMower();manualView=false;const exteriorMode=mode==='home'||mode==='garden';roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&floors[i][0]!==mode);
+ function focus(id,instant=false,detail='room'){mode=id==='tech'?'home':specs[id]?id:'home';securityOverview=mode==='home'&&detail==='security';followMower=mode==='garden'&&detail==='mower';const spec=closeups[mode+':'+detail]||specs[mode];target=V(...spec.center);desiredPos=V(...spec.camera);if(followMower)frameMower();manualView=false;const exteriorMode=(mode==='home'||mode==='garden')&&!securityOverview;roofs.visible=exteriorMode;external.visible=exteriorMode;partitions.visible=!exteriorMode;labels.forEach((l,i)=>l.visible=!exteriorMode&&!securityOverview&&floors[i][0]!==mode);
   // Keep the controlled window and door visible in the cutaway, using the full window frame only.
   for(const [k,b] of Object.entries(blinds))b.shade.parent.visible=true;
   if(instant||reduced){camera.position.copy(desiredPos);look.copy(target);camera.lookAt(look)}
@@ -383,7 +399,10 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    for(const [i,sp] of sprinklers.entries()){sp.points.visible=sp.mark.visible=!!s.values['switch.irrigation'+(i+1)]&&(mode==='home'||mode==='garden');}
 
    // In cutaway, detach blinds and garage door from hidden exterior while retaining world transforms.
-   const cut=mode!=='home'&&mode!=='garden';
+   const cut=securityOverview||mode!=='home'&&mode!=='garden';
+   const armed=s.tier===2&&!!s.values['switch.alarm'];
+   securityMarker.visible=armed&&mode==='home'&&!securityOverview&&s.room==='home';
+   for(const sensor of motionSensors){sensor.body.visible=s.tier===2&&cut;sensor.pulse.visible=armed&&cut;sensor.diode.emissiveIntensity=armed?1.5:0;sensor.diode.color.set(armed?'#ff273c':'#6d2428');}
    for(const [id,b] of Object.entries(blinds)){const parent=b.shade.parent; if(cut&&parent.parent===external){scene.attach(parent);parent.userData.cutWindow=true;}else if(!cut&&parent.userData.cutWindow){external.attach(parent);parent.userData.cutWindow=false}parent.visible=!cut||id==='cover.'+mode;}
    if(cut&&doors.garage.parent===external)scene.attach(doors.garage);else if(!cut&&doors.garage.parent===scene)external.attach(doors.garage);doors.garage.visible=!cut||mode==='garage';
  }
@@ -434,6 +453,8 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
      for(const w of mowerWheels)w.rotation.x+=wheelTravel/.113;
      mowerLED.emissiveIntensity=mowing?1.8:.65;
      const phase=reduced?0:clock;
+     const pulseLevel=reduced?.8:.55+.45*Math.sin(phase*Math.PI*1.6);
+     for(const sensor of motionSensors)if(sensor.pulse.visible){sensor.diode.emissiveIntensity=.9+pulseLevel*2.7;sensor.pulse.scale.setScalar(.65+pulseLevel*.9);sensor.halo.opacity=.32+pulseLevel*.46;}
      if(tvFace.visible&&tv.currentTime!==lastTvFrame){paintTV();lastTvFrame=tv.currentTime}
      for(const unit of airUnits)if(unit.marker.visible)unit.waves.forEach(({line,pos},i)=>{
        for(let j=0;j<40;j++){const u=j/39,k=j*3;pos[k]=unit.x+(i-2)*(.12+u*.19)+Math.sin(u*9-phase*4+i*.35)*(.06+u*.12);pos[k+1]=2.48-u*1.38+Math.sin(u*10-phase*4+i*.25)*.065;pos[k+2]=unit.z+.21+u*2.35;}

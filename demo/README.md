@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.15)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.16)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -11,7 +11,7 @@ Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani pr
 
 ## Uzgodniona koncepcja i dalsze etapy
 
-Dom parterowy, płaski dach, przeszklenia, ogród, basen 8 × 4 m, docelowo dozbrojony model architektury z realistycznymi teksturami. Wybór Essential, Comfort, Exclusive; osobne widoki domu, kuchni, salonu, sypialni, łazienki, garażu, ogrodu i energii. Trzy sceny: Kino (salon, TV, LED 50%, rolety zamknięte), Idę spać (noc, zamknięte rolety i brama, światła wewnątrz wyłączone, ogród włączony zgodnie z pakietem), Wychodzę (dzień, dom wyłączony, nastawa ogrzewania 18°C). Garden: robot koszący, 3 strefy podlewania, wzajemne wyłączenie podlewania i koszenia. Następne etapy: ulepszanie modelu GLB/Blender, fotorealizm, rozbudowa scen i optymalizacja na słabszych urządzeniach.
+Dom parterowy, płaski dach, przeszklenia, ogród, basen 8 × 4 m, docelowo dozbrojony model architektury z realistycznymi teksturami. Wybór Essential, Comfort, Exclusive; osobne widoki domu, kuchni, salonu, sypialni, łazienki, garażu, ogrodu i energii. Trzy sceny: Kino (salon, TV, LED 40%, rolety zamknięte), Idę spać (noc, zamknięte rolety i brama, światła wewnątrz wyłączone, ogród włączony zgodnie z pakietem), Wychodzę (zachowana pora dnia, dom wyłączony, nastawa ogrzewania 18°C). Garden: robot koszący, 3 strefy podlewania, wzajemne wyłączenie podlewania i koszenia. Następne etapy: ulepszanie modelu GLB/Blender, fotorealizm, rozbudowa scen i optymalizacja na słabszych urządzeniach.
 
 Na telefonie model i sceny są widoczne nad panelem; przewijana jest tylko lista urządzeń. Energia zachowuje widok całego domu; ogrzewanie podłogowe w Comfort/Exclusive to symulowana encja climate.heating z nastawą 16–28°C co 0,5°C (kompaktowy poziomy termostat z przyciskami ± oraz stanem pracy). Usunięto funkcję wykorzystania nadwyżek PV.
 
@@ -28,3 +28,6 @@ Koszenie (v0.4.11): robot przejeżdża równoległymi rzędami; trawnik zmienia 
 ## Kontrola jakości
 
 Uruchom statyczny serwer HTTP z katalogu repozytorium i otwórz /demo/. Zweryfikuj wybór pakietów, wszystkie pokoje, jasność/pozycję rolet, sceny, blokady nawadniania, awaryjny panel, rozmiar mobilny i powrót na stronę. Nie testuj wysyłki formularza bez uzgodnienia.
+
+### Sceny od v0.4.16
+Kino / TV: noc, pozostałe światła wyłączone, LED salonu 40%, rolety salonu zamknięte, TV włączony, klimatyzacja salonu 24°C w Comfort/Exclusive. Wychodzę zachowuje porę dnia: w dzień gasi ogród, o zmroku pozostawia ścieżki 40% i drzewa 45%, basen wyłączony. W Exclusive uzbraja pełny alarm, pokazuje pulsujące czerwone czujki w pięciu pomieszczeniach i kończy kadrem posesji z oznaczeniem SECURITY. Alarm można też ręcznie przełączyć w widoku Cały dom. Kino / TV i Idę spać rozbrajają pełną ochronę wnętrza.

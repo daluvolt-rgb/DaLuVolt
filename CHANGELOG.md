@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.16 — 2026-12-25
+- Kino / TV przygotowuje dom w nocy, wyłącza pozostałe światła, ustawia LED salonu 40% i klimatyzację 24°C.
+- Wychodzę nie zmienia pory dnia, dobiera oświetlenie ogrodu i uzbraja alarm w Exclusive. Dodano pięć czujek 3D z czerwonym pulsowaniem, przekrój podczas uzbrajania i znacznik SECURITY w kadrze posesji.
+
 ## v0.4.15 — 2026-12-25
 - Ujednolicono przełączniki klimatyzacji z pozostałymi urządzeniami.
 - W Energii nazwano ogrzewanie podłogowe i zastosowano kompaktowy poziomy termostat z nastawą ± oraz stanem grzania; dotychczasowe zasady symulacji mocy bez zmian.

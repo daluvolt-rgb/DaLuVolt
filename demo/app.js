@@ -1,10 +1,10 @@
-import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.15';
+import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.16';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, sceneTimer=null, sceneRun=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const status=t=>$('#scene-status').textContent=t;
 const deviceName=d=>state.room==='home'&&d.room!=='home'?ROOMS.find(r=>r.id===d.room).name+' · '+d.name:d.name;
-const valueLabel=(d,v)=>d.kind==='climate'?v.toFixed(1)+' °C nastawa':d.kind==='switch'?(v?'Włączone':'Wyłączone'):d.kind==='cover'?v+'% otwarcia':v?v+'% jasności':'Wyłączone';
+const valueLabel=(d,v)=>d.id==='switch.alarm'?(v?'Uzbrojony · czujki aktywne':'Rozbrojony'):d.kind==='climate'?v.toFixed(1)+' °C nastawa':d.kind==='switch'?(v?'Włączone':'Wyłączone'):d.kind==='cover'?v+'% otwarcia':v?v+'% jasności':'Wyłączone';
 function selectRoom(id,detail='room'){
  if(!ROOMS.some(r=>r.id===id)||detail==='mower'&&state.tier<2)return;
  cancelScene(true);
@@ -41,7 +41,7 @@ function scene(id){
    model?.focus(room==='tech'?'home':room,false,detail);
  };
  const finish=()=>{
-   frame(sc.room);status(sc.name+' · ustawienia gotowe');
+   frame(sc.room);status(id==='away'&&state.values['switch.alarm']?'SECURITY · dom pod ochroną':sc.name+' · ustawienia gotowe');
    sceneRun=null;sceneTimer=null;$('#scene-stop').hidden=true;refreshValues();
  };
  function next(){
@@ -56,7 +56,7 @@ function scene(id){
      if(step.time){$$('[data-time]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.time===state.time)));$('#view-time').textContent=TIMES[state.time]}
      model?.update(state);refreshValues();
      // Covers need longer to visibly complete their movement. TV gets time to show the film.
-     wait(()=>{run.step++;next()},step.detail==='blind'||step.detail==='gate'?1550:step.detail==='tv'?1750:1200);
+     wait(()=>{run.step++;next()},step.detail==='blind'||step.detail==='gate'?1550:step.detail==='tv'||step.detail==='sensor'?1750:step.detail==='security'?2300:1200);
    },step.room==='home'?1250:1400);
  }
  refreshValues();next();
@@ -171,4 +171,4 @@ $$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();st
 $$('[data-time]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render()}));
 $('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>selectRoom('garden','mower');$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
 render();
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.15');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.16');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

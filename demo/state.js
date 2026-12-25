@@ -40,15 +40,15 @@ export const DEVICES=[
  D('switch.irrigation2','garden','Podlewanie – sekcja 2','switch',2,0),
  D('switch.irrigation3','garden','Podlewanie – sekcja 3','switch',2,0),
  D('switch.mower','garden','Robot koszący','switch',2,0),
- D('switch.alarm','home','Tryb nocny alarmu','switch',2,0),
+ D('switch.alarm','home','Alarm · czujki ruchu','switch',2,0),
  D('climate.heating','tech','Ogrzewanie podłogowe','climate',1,22,{min:16,max:28,step:.5,current:21}),
  D('switch.ev','tech','Ładowanie samochodu','switch',2,0)
 ];
 export const BY_ID=Object.fromEntries(DEVICES.map(d=>[d.id,d]));
 export const SCENES=[
  {id:'sleep',name:'Idę spać',icon:'☾',room:'home',time:'night'},
- {id:'cinema',name:'Kino / TV',icon:'▣',room:'living',time:'evening'},
- {id:'away',name:'Wychodzę',icon:'↗',room:'home',time:'day'}
+ {id:'cinema',name:'Kino / TV',icon:'▣',room:'living',time:'night'},
+ {id:'away',name:'Wychodzę',icon:'↗',room:'home'}
 ];
 export const TIMES={day:'08:00 · Dzień',evening:'17:30 · Wieczór',night:'23:00 · Noc'};
 export function createState(tier=2){return {tier,room:'home',time:'evening',scene:null,values:Object.fromEntries(DEVICES.map(d=>[d.id,d.tier<=tier?d.initial:0])),colors:Object.fromEntries(DEVICES.filter(d=>d.color).map(d=>[d.id,d.color]))}}
@@ -74,10 +74,15 @@ export function sceneSteps(state,id){
  const light=(room,v)=>DEVICES.filter(d=>d.room===room&&d.kind==='light').map(d=>[d.id,v]);
  const offLights=(room,label)=>add(room,'room',label,light(room,0));
  const blind=(room,label)=>add(room,'blind',label,[['cover.'+room,0]]);
- if(state.time!==sc.time)steps.push({room:id==='cinema'?'living':'home',detail:'room',label:sc.time==='night'?'Zapada noc':sc.time==='day'?'Tryb dzienny':'Nadchodzi wieczór',time:sc.time,actions:[]});
+ if(id!=='away')add('home','room','Alarm · rozbrajam ochronę wnętrza',[['switch.alarm',0]]);
+ if(sc.time&&state.time!==sc.time)steps.push({room:'home',detail:'room',label:'Zapada noc',time:sc.time,actions:[]});
  if(id==='cinema'){
+   for(const room of ['kitchen','bedroom','bath','garage'])offLights(room,ROOMS.find(r=>r.id===room).name+' · gaszę światła');
+   for(const z of AC_ZONES.filter(z=>z.room!=='living'))add(z.room,'ac',ROOMS.find(r=>r.id===z.room).name+' · wyłączam klimatyzację',[[z.power,0]]);
+   add('garden','room','Ogród · gaszę oświetlenie',light('garden',0));
    blind('living','Salon · zamykam rolety');
-   add('living','room','Salon · światło centralne OFF, LED 50%',[['light.living_main',0],['light.living_led',50]]);
+   add('living','room','Salon · światło centralne OFF, LED 40%',[['light.living_main',0],['light.living_led',40]]);
+   add('living','ac','Salon · klimatyzacja 24°C',[['climate.ac',24],['switch.ac',1]]);
    add('living','tv','Salon · włączam telewizor',[['switch.tv',1]]);
  }else{
    add('living','tv','Salon · wyłączam telewizor',[['switch.tv',0]]);
@@ -90,8 +95,14 @@ export function sceneSteps(state,id){
    offLights('garage','Garaż · gaszę światło');
    add('garage','gate','Garaż · zamykam bramę',[['cover.garage',0]]);
    if(id==='away')add('tech','room','Energia · ogrzewanie podłogowe 18°C',[['climate.heating',18]]);
-   add('garden','room',id==='sleep'?'Ogród · włączam oświetlenie':'Ogród · gaszę oświetlenie',light('garden',id==='sleep'?65:0));
-   add('home','room','Dom · uzbrajam tryb nocny alarmu',[['switch.alarm',1]]);
+   if(id==='sleep')add('garden','room','Ogród · włączam oświetlenie',light('garden',65));
+   else {
+     const dark=state.time!=='day';
+     add('garden','room',dark?'Ogród · pozostawiam oświetlenie ścieżek i drzew':'Ogród · gaszę oświetlenie',[
+       ['light.garden_trees',dark?45:0],['light.garden_path',dark?40:0],['light.garden_pool',0]]);
+     add('living','sensor','Alarm · uzbrajam czujki ruchu',[['switch.alarm',1]]);
+     if(state.tier===2)steps.push({room:'home',detail:'security',label:'Alarm · czujki ruchu aktywne we wszystkich pomieszczeniach',actions:[]});
+   }
  }
  return steps;
 }
@@ -105,7 +116,7 @@ export function runScene(state,id){
  state.scene=id;state.room=sc.room;return true;
 }
 export function roomDevices(state){
- if(state.room==='home')return DEVICES.filter(d=>['light.garden_trees','light.garden_pool','light.garden_path','cover.garage','switch.irrigation1','switch.irrigation2','switch.irrigation3','switch.mower'].includes(d.id));
+ if(state.room==='home')return DEVICES.filter(d=>['light.garden_trees','light.garden_pool','light.garden_path','cover.garage','switch.irrigation1','switch.irrigation2','switch.irrigation3','switch.mower','switch.alarm'].includes(d.id));
  return DEVICES.filter(d=>!d.internal&&(d.room===state.room||(state.room==='garage'&&d.id==='switch.ev')));
 }
 
