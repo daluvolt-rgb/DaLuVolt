@@ -1,4 +1,4 @@
-import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.16';
+import {PACKAGES,ROOMS,BY_ID,SCENES,TIMES,createState,setValue,setTier,setTime,sceneSteps,applySceneStep,roomDevices,energyState} from './state.js?v=0.4.17';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let state=createState(), model=null, sceneTimer=null, sceneRun=null;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
@@ -171,4 +171,4 @@ $$('[data-package]').forEach(b=>b.addEventListener('click',()=>{cancelScene();st
 $$('[data-time]').forEach(b=>b.addEventListener('click',()=>{cancelScene();state.scene=null;setTime(state,b.dataset.time);status(TIMES[state.time]);render()}));
 $('#whole').onclick=()=>selectRoom('home');$('#mower-view').onclick=()=>selectRoom('garden','mower');$('#scene-stop').onclick=()=>cancelScene(true);$('#reset').onclick=reset;
 render();
-(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.16');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();
+(async()=>{try{const {createVilla}=await import('./villa.js?v=0.4.17');model=createVilla($('#viewport'),(id,detail)=>selectRoom(id,detail),()=>{cancelScene(true);status('Kamera · sterowanie ręczne')});model.update(state);model.focus(state.room==='tech'?'home':state.room,true);$('#model-status').hidden=true;if(model.software)document.querySelector('.model-note').textContent='Model 3D · przeciągnij: obrót · dwa palce: przesunięcie i zoom · mysz: rolka / prawy przycisk.'}catch(e){console.warn('Model 3D:',e);$('#model-status').textContent='Widok 3D niedostępny w tej przeglądarce. Panel symulacji nadal działa.'}})();

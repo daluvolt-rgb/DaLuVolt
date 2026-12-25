@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.17 — 2026-12-25
+- Przeniesiono czujki ruchu we wszystkich pięciu pomieszczeniach na ściany, na przykładową wysokość 2,4 m. Dodano mocowania, obrócone głowice PIR, fragmenty ścian w przekroju i poprawiono kadr uzbrajania.
+
 ## v0.4.16 — 2026-12-25
 - Kino / TV przygotowuje dom w nocy, wyłącza pozostałe światła, ustawia LED salonu 40% i klimatyzację 24°C.
 - Wychodzę nie zmienia pory dnia, dobiera oświetlenie ogrodu i uzbraja alarm w Exclusive. Dodano pięć czujek 3D z czerwonym pulsowaniem, przekrój podczas uzbrajania i znacznik SECURITY w kadrze posesji.

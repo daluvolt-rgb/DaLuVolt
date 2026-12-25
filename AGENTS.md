@@ -74,3 +74,5 @@ Po ukończeniu pracy napisz krótko po polsku: co się zmieniło, nową wersję,
 
 
 - Od v0.4.16 Kino / TV ustawia noc, gasi wszystkie światła poza LED salonu 40%, zamyka rolety salonu, uruchamia TV i klimatyzację salonu 24°C (Comfort/Exclusive). Wychodzę zachowuje porę dnia, dopasowuje oświetlenie ogrodu i w Exclusive uzbraja alarm z czujkami ruchu we wszystkich pięciu pomieszczeniach, pokazuje czerwone pulsowanie w przekroju i oznaczenie SECURITY na całym domu. Alarm pełny nie jest uzbrajany w scenach obecności.
+
+- Od v0.4.17 czujki PIR we wszystkich pięciu fizycznych pomieszczeniach są zamocowane na zachowanych fragmentach ścian na przykładowej wysokości 2,4 m, skierowane w głąb pomieszczenia. Nie umieszczaj ich w powietrzu ani bezpośrednio przy klimatyzacji. Rozmieszczenie ma charakter demonstracyjny, nie jest projektem instalacji alarmowej.

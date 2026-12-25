@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js';
-import {createSoftwareRenderer} from './software.js?v=0.4.16';
-import {energyState} from './state.js?v=0.4.16';
-import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.16';
-import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.16';
+import {createSoftwareRenderer} from './software.js?v=0.4.17';
+import {energyState} from './state.js?v=0.4.17';
+import {transformView,installNavigation,mowerDronePose} from './navigation.js?v=0.4.17';
+import {DOCK,ROWS,ROW_WIDTH,createMowing,advanceMowing} from './mowing.js?v=0.4.17';
 const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
 export function createVilla(host,selectRoom,onNavigate=()=>{}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.5,120);
@@ -308,18 +308,34 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    const tex=new T.CanvasTexture(can);tex.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
    sp.position.set(x,y,z);sp.scale.set(scale,scale*96/512,1);sp.visible=false;scene.add(sp);return sp;
  }
- // Wall-mounted PIR detectors: neutral when idle, softly pulsing red when armed.
+ // A cutaway retains a short section of the real mounting wall at each PIR.
+ // Mounting height is illustrative (2.4 m); heads swivel diagonally into the room.
+ const detectorHeight=2.4;
+ const sensorLayout=[
+   {room:'living',x:2,z:-6.15,wallYaw:Math.PI/2,turn:-Math.PI/4,bottom:1.12,thickness:.14},
+   {room:'kitchen',x:-4,z:-5.40,wallYaw:Math.PI/2,turn:-Math.PI/4,bottom:1.12,thickness:.14},
+   {room:'bedroom',x:-10,z:.55,wallYaw:Math.PI/2,turn:-Math.PI/4,bottom:0,thickness:.19},
+   {room:'bath',x:-7.8,z:5,wallYaw:0,turn:Math.PI/8,bottom:1.12,thickness:.14},
+   {room:'garage',x:-4,z:-6.55,wallYaw:-Math.PI/2,turn:Math.PI/4,bottom:1.12,thickness:.14}
+ ];
  const motionSensors=[];
- const sensorLens=material('#555d64',.4);
- for(const [room,x,z] of [['living',3.05,-6.72],['kitchen',1.85,-6.72],['bedroom',-9.15,.22],['bath',-9.15,5.25],['garage',-9.15,-6.72]]){
-   const body=group(inside);body.position.set(x,2.77,z);
-   box(0,0,0,.24,.31,.14,white,body,false);
-   box(0,-.045,.078,.17,.13,.025,sensorLens,body,false);
+ const sensorLens=material('#c5d0d5',.48);
+ for(const {room,x,z,wallYaw,turn,bottom,thickness} of sensorLayout){
+   const assembly=group(inside);assembly.position.set(x,0,z);assembly.rotation.y=wallYaw;
+   // These solid strips are part of the cutaway wall, not freestanding sensor poles.
+   const wallTop=2.85,wallWidth=.74;
+   box(0,(wallTop+bottom)/2,0,wallWidth,wallTop-bottom,thickness,wall,assembly);
+   const mount=group(assembly);mount.position.set(0,detectorHeight,thickness/2);
+   box(0,0,.022,.13,.19,.044,white,mount,false);
+   box(0,0,.063,.075,.09,.07,white,mount,false);
+   const body=group(mount);body.position.z=.105;body.rotation.y=turn;
+   box(0,0,.035,.15,.23,.09,white,body,false);
+   sphere(0,-.038,.081,.072,sensorLens,body,[.86,.75,.30]).castShadow=false;
    const diode=material('#6d2428',.4,{emissive:'#ff273c',emissiveIntensity:0});
-   box(0,.085,.081,.075,.05,.024,diode,body,false);
+   box(0,.067,.085,.037,.023,.014,diode,body,false);
    const halo=material('#ff3447',.5,{emissive:'#ff3447',emissiveIntensity:1.6,transparent:true,opacity:.65,depthWrite:false});
-   const pulse=sphere(0,.085,.14,.12,halo,body);pulse.castShadow=false;pulse.visible=false;
-   motionSensors.push({room,body,diode,pulse,halo});
+   const pulse=sphere(0,.067,.10,.10,halo,body);pulse.castShadow=false;pulse.visible=false;
+   motionSensors.push({room,assembly,body,diode,pulse,halo});
  }
  const securityMarker=marker('SECURITY · DOM POD OCHRONĄ',0,4.35,-1,'#ff7783',6.8);
  function motionPoints(count,color,size){
@@ -357,7 +373,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
  let state=null,mode='home',securityOverview=false,followMower=false,manualView=false,target=V(0,0,0),desiredPos=V(23,19,24),look=target.clone(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  camera.position.copy(desiredPos);camera.lookAt(look);
  const closeups={
-   'living:sensor':{center:[3.05,2.68,-6.6],camera:[4.1,3.8,-3.65]},
+   'living:sensor':{center:[2.18,detectorHeight,-6.07],camera:[4.6,3.55,-3.75]},
    'home:security':{center:[-1,0,-1],camera:[11,20,19]},
    'living:tv':{center:[6,1.55,-6.25],camera:[7.2,3.8,-1.7]},
    'living:ac':{center:[8.4,2.1,-6.25],camera:[9.5,4.0,-2.4]},
@@ -402,7 +418,7 @@ export function createVilla(host,selectRoom,onNavigate=()=>{}){
    const cut=securityOverview||mode!=='home'&&mode!=='garden';
    const armed=s.tier===2&&!!s.values['switch.alarm'];
    securityMarker.visible=armed&&mode==='home'&&!securityOverview&&s.room==='home';
-   for(const sensor of motionSensors){sensor.body.visible=s.tier===2&&cut;sensor.pulse.visible=armed&&cut;sensor.diode.emissiveIntensity=armed?1.5:0;sensor.diode.color.set(armed?'#ff273c':'#6d2428');}
+   for(const sensor of motionSensors){sensor.assembly.visible=s.tier===2&&cut;sensor.pulse.visible=armed&&cut;sensor.diode.emissiveIntensity=armed?1.5:0;sensor.diode.color.set(armed?'#ff273c':'#6d2428');}
    for(const [id,b] of Object.entries(blinds)){const parent=b.shade.parent; if(cut&&parent.parent===external){scene.attach(parent);parent.userData.cutWindow=true;}else if(!cut&&parent.userData.cutWindow){external.attach(parent);parent.userData.cutWindow=false}parent.visible=!cut||id==='cover.'+mode;}
    if(cut&&doors.garage.parent===external)scene.attach(doors.garage);else if(!cut&&doors.garage.parent===scene)external.attach(doors.garage);doors.garage.visible=!cut||mode==='garage';
  }
