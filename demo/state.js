@@ -30,7 +30,7 @@ export const DEVICES=[
  D('cover.bedroom','bedroom','Roleta sypialni','cover',1,70),
  ...acDevices('bedroom'),
  D('light.bath_main','bath','Światło łazienki','light',0,0),
- D('switch.circulation','bath','Cyrkulacja CWU','switch',1,0),
+ D('switch.circulation','bath','Cyrkulacja CWU','switch',1,1),
  D('light.garage_main','garage','Światło garażu','light',0,0),
  D('cover.garage','garage','Brama garażowa','cover',2,0),
  D('light.garden_trees','garden','Podświetlenie drzew','light',2,65),
@@ -46,6 +46,12 @@ export const DEVICES=[
  D('switch.ev','tech','Ładowanie samochodu','switch',2,0)
 ];
 export const BY_ID=Object.fromEntries(DEVICES.map(d=>[d.id,d]));
+// Only an actual indoor activation signals presence, not a garden light, HVAC setpoint,
+ // background heating or a refresh of an already active device.
+ const PRESENCE_DEVICES=new Set([
+   ...DEVICES.filter(d=>d.kind==='light'&&d.room!=='garden').map(d=>d.id),
+   'switch.tv',...AC_ZONES.map(z=>z.power)
+ ]);
 export const SCENES=[
  {id:'sleep',name:'Idę spać',icon:'☾',room:'home',time:'night'},
  {id:'cinema',name:'Kino / TV',icon:'▣',room:'living',time:'night'},
@@ -65,11 +71,14 @@ export function setValue(state,id,val){
    for(const z of AC_ZONES)state.values[z.power]=0;
  }
  if(v&&AC_ZONES.some(z=>z.power===id))state.values['switch.heating']=0;
- state.values[id]=v;return true;
+ const presence=state.tier>=BY_ID['switch.circulation'].tier&&PRESENCE_DEVICES.has(id)&&v>0&&!state.values[id];
+ state.values[id]=v;
+ if(presence)state.values['switch.circulation']=1;
+ return true;
 }
 export function setTier(state,tier){
  const oldTier=state.tier;state.tier=tier;for(const d of DEVICES){if(d.tier>tier)state.values[d.id]=0;else if((d.kind==='climate'||d.id==='switch.heating')&&d.tier>oldTier)state.values[d.id]=d.initial;}
-
+ if(oldTier<1&&tier>=1)state.values['switch.circulation']=Number([...PRESENCE_DEVICES].some(id=>state.values[id]>0));
 }
 export function setTime(state,time){if(!TIMES[time])return;state.time=time;}
 // A single source of truth for both cinematic playback and instant scene application.
@@ -84,6 +93,7 @@ export function sceneSteps(state,id){
  if(id!=='away')add('home','room','Alarm · rozbrajam ochronę wnętrza',[['switch.alarm',0]]);
  if(sc.time&&state.time!==sc.time)steps.push({room:'home',detail:'room',label:'Zapada noc',time:sc.time,actions:[]});
  if(id==='cinema'){
+   add('bath','room','Łazienka · uruchamiam cyrkulację CWU',[['switch.circulation',1]]);
    for(const room of ['kitchen','bedroom','bath','garage'])offLights(room,ROOMS.find(r=>r.id===room).name+' · gaszę światła');
    for(const z of AC_ZONES.filter(z=>z.room!=='living'))add(z.room,'ac',ROOMS.find(r=>r.id===z.room).name+' · wyłączam klimatyzację',[[z.power,0]]);
    blind('living','Salon · zamykam rolety');

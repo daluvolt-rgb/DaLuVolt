@@ -78,3 +78,5 @@ Po ukończeniu pracy napisz krótko po polsku: co się zmieniło, nową wersję,
 - Od v0.4.17 czujki PIR we wszystkich pięciu fizycznych pomieszczeniach są zamocowane na zachowanych fragmentach ścian na przykładowej wysokości 2,4 m, skierowane w głąb pomieszczenia. Nie umieszczaj ich w powietrzu ani bezpośrednio przy klimatyzacji. Rozmieszczenie ma charakter demonstracyjny, nie jest projektem instalacji alarmowej.
 
 - Od v0.4.18 Kino / TV nie zmienia oświetlenia ogrodu; ogrzewanie podłogowe i klimatyzacja mają wzajemną blokadę bez kasowania nastaw. LED wokół basenu zapala się i wygasza płynną falą (2,75 s), zachowuje kolor i jasność z panelu, bez migotania.
+
+- Od v0.4.19 w Comfort/Exclusive cyrkulacja CWU startuje automatycznie przy nowym włączeniu dowolnego światła wewnętrznego, TV lub klimatyzacji. Nie reaguje na oświetlenie ogrodu, ogrzewanie czy urządzenia tła. Pozostaje aktywna do ręcznego wyłączenia lub scen Idę spać/Wychodzę; Kino / TV włącza ją także przy już aktywnych urządzeniach. Początkowe włączone światła oznaczają obecność.

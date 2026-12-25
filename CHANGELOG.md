@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.19 — 2026-12-25
+- W Comfort i Exclusive nowe włączenie światła wewnątrz domu, telewizora lub klimatyzacji automatycznie uruchamia cyrkulację CWU. Kino / TV uruchamia ją także przy już aktywnych urządzeniach, a Idę spać i Wychodzę ją wyłączają. Pozostawiono sterowanie ręczne i symulację poboru.
+
 ## v0.4.18 — 2026-12-25
 - Scena Kino / TV zachowuje oświetlenie ogrodu.
 - Dodano włącznik ogrzewania podłogowego i wzajemną blokadę grzania z klimatyzacją.

@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.18)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.19)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -37,3 +37,6 @@ Pięć czujek PIR: salon, kuchnia, sypialnia, łazienka i garaż. Zachowane frag
 
 ### Poprawki v0.4.18
 Kino / TV zachowuje wszystkie ustawienia świateł ogrodu. Ogrzewanie podłogowe ma własny włącznik; włączenie lub ustawienie temperatury powyżej obecnej wyłącza wszystkie klimatyzatory, a włączenie klimatyzacji wyłącza ogrzewanie, zachowując obie nastawy. Basen ma ciągłą linię LED: przy zmianie włącz/wyłącz płynna fala z jasną głowicą okrąża basen w 2,75 s; zmiana jasności jest płynna, kolor pochodzi z panelu. Obliczenia mocy uwzględniają blokadę.
+
+### Automatyczna cyrkulacja CWU (v0.4.19)
+Comfort/Exclusive: nowe włączenie światła wewnątrz domu (również garażu), TV lub dowolnej klimatyzacji uznawane jest za obecność i uruchamia pompę. Ogród, ogrzewanie podłogowe, ładowanie i nawigacja nie są wyzwalaczami. Cyrkulacja pozostaje włączona do ręcznego wyłączenia lub scen Idę spać/Wychodzę. Kino / TV uruchamia ją, nawet gdy TV i światła były już aktywne. Początkowe włączone oświetlenie oznacza obecność; funkcję można ręcznie wyłączyć w łazience, a następne nowe włączenie urządzenia ją wznowi. Symulacja mocy uwzględnia pompę.
