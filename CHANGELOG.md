@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.23 — 2026-12-28
+- Przywrócono pierwotny układ opisów wokół logo i poprawiono linie prowadzące do pioruna oraz liter LU.
+
 ## v0.4.22 — 2026-12-28
 - W sekcji „O nas” poprawiono diagram logo. Linie od opisów DA, pioruna i LU wskazują właściwe elementy znaku także w powiększeniu.
 
