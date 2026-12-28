@@ -1,5 +1,9 @@
 # Historia wersji
 
+## v0.4.21 — 2026-12-28
+- W DEMO podlewanie przechodzi przez trzy sekcje po 60 s i wyłącza się. Kliknięcie sekcji restartuje cykl. Dodano odliczanie i Stop.
+- Bezpośrednio pod filmem widać ofertę. Pozostały kafelek DEMO pod pakietami i skrót w menu.
+
 ## v0.4.20 — 2026-12-25
 - Ręczny wybór dnia gasi oświetlenie ogrodu i otwiera rolety; wieczór przywraca ostatnie dodatnie poziomy oświetlenia ogrodu, noc dodatkowo zamyka rolety. Sceny zachowują własne ustawienia, niezależnie od ręcznego wyboru pory dnia.
 

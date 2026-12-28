@@ -1,4 +1,4 @@
-# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.20)
+# Smart Villa 190 — demo DA⚡LU VOLT (v0.4.21)
 
 Pierwszy działający prototyp, a nie gotowa fotorealistyczna prezentacja ani projekt budowlany. Model 3D jest proceduralny (Three.js), z geometrią w kształcie L o powierzchni rzutu ok. 190 m². Docelowy model Blender/GLB może zastąpić geometrię w villa.js, zachowując identyfikatory urządzeń.
 
@@ -43,3 +43,6 @@ Comfort/Exclusive: nowe włączenie światła wewnątrz domu (również garażu)
 
 ### Ręczny wybór pory dnia (v0.4.20)
 Dzień: wszystkie lampy zewnętrzne i LED basenu wyłączone, rolety okienne otwarte w 100%. Wieczór: przywracane ostatnie niezerowe wartości jasności lamp zewnętrznych (w tym LED basenu), rolety bez zmian. Noc: oświetlenie ogrodu jak wieczorem, rolety okienne zamknięte. Regulacje nadal podlegają pakietom i można je zmieniać ręcznie. Brama, alarm, światła wewnątrz i CWU nie zmieniają stanu. Sceny mają własne reguły i nie wywołują tej ręcznej automatyki.
+
+### Podlewanie (v0.4.21)
+W Exclusive każde kliknięcie sekcji rozpoczyna pełny cykl od wybranej sekcji (np. 2 → 3 → 1). Po 60 s następuje zmiana sekcji, po 180 s podlewanie się wyłącza. Stop, reset, koszenie i zmiana na niższy pakiet anulują cykl.

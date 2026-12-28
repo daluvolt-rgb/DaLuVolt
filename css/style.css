@@ -14,17 +14,15 @@ span{font-size:1.24em;margin-left:12px;line-height:1}
 .contact,.outline{background:transparent;color:white;border:1px solid #fff9}
 .contact{padding:10px 17px}
 #menu{display:none}
-nav :hover,.more:hover,summary:hover{color:var(--gold)}
+nav :hover,summary:hover{color:var(--gold)}
 .primary:hover,.contact:hover,.outline:hover{background:var(--gold);color:black;border-color:transparent}
 #start{height:94svh;min-height:580px;position:relative;display:flex;align-items:end;isolation:isolate}
 .hero,#start:after,.tile img,.tile video,.tile:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 #start:after,.tile:after{content:"";z-index:-1;background:linear-gradient(90deg,#0009,transparent 72%),linear-gradient(transparent 54%,#0007)}
-.copy{margin:0 var(--pad) max(76px,10vh)}
 small{display:flex;gap:14px;align-items:center;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
 small:before{content:"";width:34px;height:2px;background:var(--gold)}
 h1,h2,h3{font-weight:400;line-height:1.04;letter-spacing:-.05em;margin:0}
 h1{font-size:clamp(52px,6.6vw,120px);margin:24px 0 36px}
-.more{margin-left:26px}
 .controls{position:absolute;bottom:20px;right:var(--pad);font-size:14px}
 .wrap{padding:clamp(54px,7vw,125px) var(--pad)}
 h2{font-size:clamp(36px,4.6vw,92px);margin-bottom:4vw}
@@ -77,7 +75,6 @@ h2{margin-bottom:32px}
 .hero{object-position:64% center}
 #start{height:92svh}
 h1{font-size:clamp(40px,10vw,74px)}
-.more{display:block;margin:20px 0 0}
 dialog{padding:22px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -95,28 +92,20 @@ header>a:first-child{width:36vw}
 }
 
 /* v0.2.0 — panoramiczny film z pełnym kadrem i sterowaniem poza obrazem na telefonie */
-#start{display:flex;flex-direction:column;align-items:stretch;justify-content:center;height:auto;min-height:100svh;padding-top:88px;background:#050505}
+#start{display:flex;flex-direction:column;align-items:stretch;justify-content:center;height:auto;min-height:0;padding-top:88px;background:#050505}
 #start:after{display:none}
-.intro-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 240px);min-height:280px;background:#000;overflow:hidden}
+.intro-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;max-height:calc(100svh - 100px);min-height:280px;background:#000;overflow:hidden}
 .intro-stage .hero{object-fit:contain;object-position:center}
 .intro-stage>.controls{right:var(--pad);bottom:14px;gap:8px;z-index:1;flex-wrap:wrap;justify-content:flex-end}
 .controls button{padding:9px 14px;border:1px solid #ffffff55;border-radius:999px;background:#050505d9;color:#fff;line-height:1.3;backdrop-filter:blur(8px)}
 .controls button:hover,.controls button:focus-visible{border-color:var(--gold);color:var(--gold)}
-#start .copy{margin:0;padding:24px var(--pad) 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.intro-heading h1{font-size:clamp(34px,3.8vw,64px);line-height:1.08;margin:12px 0 0}
-.intro-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.intro-actions .more{margin:0}
 .version{font-size:12px;color:#a6a6aa;margin-left:10px}
-@media(min-width:851px) and (max-width:1220px){#start{justify-content:flex-start}.intro-stage{max-height:calc(100svh - 245px)}}
 @media(max-width:850px){
   #start{min-height:0;padding-top:70px;justify-content:flex-start}
   .intro-stage{min-height:0;max-height:none;aspect-ratio:auto;display:flex;flex-direction:column;padding-top:56.25%}
   .intro-stage .hero{height:auto;aspect-ratio:16/9}
   .intro-stage>.controls{position:relative;bottom:auto;right:auto;justify-content:center;padding:12px var(--pad);gap:8px;background:#080809}
   .controls button{font-size:12px;padding:8px 11px}
-  #start .copy{padding:25px var(--pad) 35px;gap:24px;align-items:flex-start}
-  .intro-heading h1{font-size:clamp(36px,9vw,54px)}
-  .intro-actions{gap:16px}
 }
 @media(max-height:550px) and (min-width:851px){#start{min-height:0}.intro-stage{max-height:none;min-height:0}}
 
@@ -150,27 +139,6 @@ header>a:first-child{width:36vw}
 #copy-status{font-size:13px;width:100%;margin:0;color:#c3c3c7}
 #copy-status:empty{display:none}
 
-/* v0.3.3 — fotografia w sekcji zaproszenia do demo, niezależnie od filmu */
-#start .copy{
-  min-height:220px;
-  padding:44px var(--pad) 50px;
-  background:
-    linear-gradient(0deg,#080809 0%,transparent 34%),
-    linear-gradient(90deg,rgba(5,5,5,.88) 0%,rgba(5,5,5,.64) 48%,rgba(5,5,5,.46) 100%),
-    #080809 url(../images/dom.webp) center 55%/cover no-repeat;
-}
-.intro-heading,.intro-actions .more{text-shadow:0 2px 12px #000b}
-@media(max-width:850px){
-  #start .copy{
-    min-height:300px;
-    padding:34px var(--pad) 48px;
-    background:
-      linear-gradient(0deg,#080809 0%,transparent 30%),
-      linear-gradient(90deg,rgba(5,5,5,.76) 0%,rgba(5,5,5,.52) 66%,rgba(5,5,5,.36) 100%),
-      #080809 url(../images/dom.webp) 63% center/cover no-repeat;
-  }
-}
-
 /* v0.3.5 — trzy równorzędne karty produktów, wyróżniony Comfort i osobne demo */
 .grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
 .grid article{grid-column:auto;min-width:0}
@@ -189,3 +157,6 @@ header>a:first-child{width:36vw}
   .grid .demo-card{display:block;padding-top:24px}
   .demo-card .tile{aspect-ratio:1.65}
 }
+
+#oferta{padding-top:clamp(34px,4vw,70px)}
+#oferta h1{font-size:clamp(36px,4.6vw,92px);margin:0 0 clamp(28px,4vw,64px)}
