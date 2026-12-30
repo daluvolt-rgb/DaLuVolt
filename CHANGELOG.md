@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.25 — 2026-12-30
+- W Essential dodano symulację sceny „Wychodzę” oraz listę możliwości zależnych od etapu prac i instalacji. Uwzględniono opcjonalne rolety i usunięto wzmianki o gniazdkach.
+
 ## v0.4.24 — 2026-12-30
 - W opisie pakietu Essential dodano harmonogram oświetlenia, przykład sceny „Wychodzę” i dobór modułów Wi-Fi lub Zigbee do instalacji i aplikacji.
 

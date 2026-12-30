@@ -53,13 +53,28 @@ function show(title){
 }
 $('#close').onclick=()=>modal.close();
 $('dialog a').onclick=()=>modal.close();
-function demo(){location.href='demo/?v=0.4.24';}
+function demo(){location.href='demo/?v=0.4.25';}
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=demo);
 function add(parent,tag,text){
   const el=document.createElement(tag);
   el.textContent=text;
   parent.append(el);
   return el;
+}
+function showScene(scene){
+  const panel=add(body,'div','');
+  panel.className='scene-preview';
+  const rooms=add(panel,'ul','');
+  for(const name of scene.rooms) add(rooms,'li',name);
+  const action=add(panel,'button','Wypróbuj scenę „'+scene.name+'”');
+  action.type='button';
+  const status=add(panel,'div','Symulacja · Światła włączone');
+  status.setAttribute('role','status');
+  action.onclick=()=>{
+    const off=panel.classList.toggle('lights-off');
+    status.textContent=off?'Symulacja · Światła zgaszone':'Symulacja · Światła włączone';
+    action.textContent=off?'Włącz światła ponownie':'Wypróbuj scenę „'+scene.name+'”';
+  };
 }
 const demoTile={name:'Demo',image:'demo.webp',lead:'Steruj inteligentnym domem w 3D i porównaj trzy warianty automatyki.'};
 for(const item of [...site.products,demoTile]){
@@ -88,6 +103,16 @@ for(const item of [...site.products,demoTile]){
   tile.onclick=item===demoTile?demo:()=>{
     show(item.name);
     add(body,'p',item.detail);
+    if(item.scene) showScene(item.scene);
+    if(item.features){
+      const features=add(body,'ul','');
+      features.className='package-features';
+      for(const [title,description] of item.features){
+        const row=add(features,'li','');
+        add(row,'strong',title);
+        add(row,'p',description);
+      }
+    }
     if(item.movie){
       const v=add(body,'video','');
       v.src='videos/'+item.movie;
