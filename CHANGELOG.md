@@ -1,5 +1,8 @@
 # Historia wersji
 
+## v0.4.24 — 2026-12-30
+- W opisie pakietu Essential dodano harmonogram oświetlenia, przykład sceny „Wychodzę” i dobór modułów Wi-Fi lub Zigbee do instalacji i aplikacji.
+
 ## v0.4.23 — 2026-12-28
 - Przywrócono pierwotny układ opisów wokół logo i poprawiono linie prowadzące do pioruna oraz liter LU.
 
